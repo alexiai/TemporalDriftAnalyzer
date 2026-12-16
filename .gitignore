@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+.ipynb_checkpoints/
+app/data/raw/
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.loa
+*.bbl
+*.blg
+*.synctex.gz
+
+# Secrets and agent logs (Seminar 6)
+.env
+app/.env
+app/results/agent_runs/*/log.jsonl

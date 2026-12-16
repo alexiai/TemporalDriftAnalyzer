@@ -1,0 +1,7 @@
+{
+ "verdict": "no_drift",
+ "drift_type": "none",
+ "drivers": [],
+ "subgroup_notes": [],
+ "summary": "The analysis of the synthetic EHR data shows no evidence of drift between the reference and current batches. All statistical tests, including univariate drift detection and classifier-based two-sample tests, yielded no significant results."
+}

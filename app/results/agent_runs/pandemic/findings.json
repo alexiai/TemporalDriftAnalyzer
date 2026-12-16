@@ -1,0 +1,181 @@
+{
+ "verdict": "drift",
+ "drift_type": "marginal",
+ "drivers": [
+  {
+   "rank": 1,
+   "feature": "dx_840539006",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_840539006",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.0,
+    "cur_value": 0.9031,
+    "psi": 10.3321,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of COVID-19 diagnoses increased from 0.0% in the reference batch to 90.3% in the current batch."
+  },
+  {
+   "rank": 2,
+   "feature": "dx_840544004",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_840544004",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.0,
+    "cur_value": 0.8666,
+    "psi": 9.6033,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of suspected COVID-19 diagnoses increased from 0.0% in the reference batch to 86.7% in the current batch."
+  },
+  {
+   "rank": 3,
+   "feature": "dx_386661006",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_386661006",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.0,
+    "cur_value": 0.8265,
+    "psi": 8.9016,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of fever diagnoses increased from 0.0% in the reference batch to 82.7% in the current batch."
+  },
+  {
+   "rank": 4,
+   "feature": "dx_49727002",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_49727002",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.0,
+    "cur_value": 0.6365,
+    "psi": 6.2182,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of cough diagnoses increased from 0.0% in the reference batch to 63.7% in the current batch."
+  },
+  {
+   "rank": 5,
+   "feature": "n_new_conditions",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "n_new_conditions",
+    "statistic": "mean",
+    "category": "diagnoses",
+    "ref_value": 0.2837,
+    "cur_value": 6.2749,
+    "psi": 4.6907,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The mean number of new conditions increased from 0.3 in the reference batch to 6.3 in the current batch."
+  },
+  {
+   "rank": 6,
+   "feature": "dx_36955009",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_36955009",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.0,
+    "cur_value": 0.4794,
+    "psi": 4.3745,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of loss of taste diagnoses increased from 0.0% in the reference batch to 47.9% in the current batch."
+  },
+  {
+   "rank": 7,
+   "feature": "dx_84229001",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_84229001",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.0,
+    "cur_value": 0.3602,
+    "psi": 3.1098,
+    "p_holm": 2.63e-267
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of fatigue diagnoses increased from 0.0% in the reference batch to 36.0% in the current batch."
+  },
+  {
+   "rank": 8,
+   "feature": "dx_248595008",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_248595008",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.0,
+    "cur_value": 0.303,
+    "psi": 2.5373,
+    "p_holm": 9.28e-213
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of sputum finding diagnoses increased from 0.0% in the reference batch to 30.3% in the current batch."
+  },
+  {
+   "rank": 9,
+   "feature": "n_active_conditions",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "n_active_conditions",
+    "statistic": "mean",
+    "category": "diagnoses",
+    "ref_value": 3.662,
+    "cur_value": 9.5684,
+    "psi": 2.3064,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The mean number of active conditions increased from 3.7 in the reference batch to 9.6 in the current batch."
+  },
+  {
+   "rank": 10,
+   "feature": "max_stay_hours",
+   "domain": "length_of_stay",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "max_stay_hours",
+    "statistic": "mean",
+    "category": "length_of_stay",
+    "ref_value": 4.919,
+    "cur_value": 60.7637,
+    "psi": 2.0183,
+    "p_holm": 0.0
+   },
+   "auc_drop": null,
+   "explanation": "The mean longest stay increased from 4.9 hours in the reference batch to 60.8 hours in the current batch."
+  }
+ ],
+ "subgroup_notes": [
+  "Drift is consistent across all age bands (0-17, 18-44, 45-64, 65+).",
+  "Drift is consistent across both gender groups (F, M)."
+ ],
+ "summary": "Significant data drift was detected, with 45 features showing statistically significant changes. The drift is primarily driven by a large increase in COVID-19 related diagnoses and symptoms, as well as an increase in the number of new conditions and length of stay. The changes are widespread across all demographic subgroups. The C2ST model achieved an AUC of 0.97, indicating strong distinguishability between the reference and current batches. The drift is classified as marginal due to the high number of drifted features."
+}

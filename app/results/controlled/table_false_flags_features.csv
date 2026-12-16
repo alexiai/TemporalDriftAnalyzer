@@ -1,0 +1,5 @@
+method,runs_with_any_flag,mean_flagged_features
+Univariate + Holm,0.030,0.04
+Univariate + BH,0.030,0.04
+PSI > 0.1 rule,0.000,0.00
+C2ST-GB permutation importance,0.040,0.16

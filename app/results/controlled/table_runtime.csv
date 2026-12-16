@@ -1,0 +1,5 @@
+component,mean_seconds,p95_seconds
+univariate,0.1,0.141
+c2st_logreg,0.029,0.046
+c2st_tree,0.026,0.043
+c2st_hgb,2.856,3.377

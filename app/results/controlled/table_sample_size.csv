@@ -1,0 +1,17 @@
+n,method,power,false_alarm,n_runs,n_null
+250,univariate_holm,0.4,0.02,30,50
+250,c2st_logreg,0.2,0.02,30,50
+250,c2st_tree,0.467,0.08,30,50
+250,c2st_hgb,0.433,0.0,30,50
+500,univariate_holm,0.667,0.04,30,50
+500,c2st_logreg,0.633,0.02,30,50
+500,c2st_tree,0.733,0.04,30,50
+500,c2st_hgb,0.7,0.02,30,50
+1000,univariate_holm,0.933,0.03,30,200
+1000,c2st_logreg,0.633,0.05,30,200
+1000,c2st_tree,0.7,0.05,30,200
+1000,c2st_hgb,0.833,0.04,30,200
+2000,univariate_holm,0.967,0.04,30,50
+2000,c2st_logreg,0.667,0.04,30,50
+2000,c2st_tree,0.8,0.04,30,50
+2000,c2st_hgb,0.933,0.04,30,50

@@ -1,0 +1,10 @@
+Age (years) [demographics]: mean 41.5 -> 40.8 (-2%); KS D=0.02, SMD=-0.03, PSI=0.01, p_Holm=1.000
+Active conditions [diagnoses]: mean 3.58 -> 3.41 (-5%); KS D=0.02, SMD=-0.05, PSI=0.00, p_Holm=1.000
+New prescriptions [medications]: mean 0.785 -> 0.762 (-3%); KS D=0.02, SMD=-0.02, PSI=0.00, p_Holm=1.000
+Immunizations [utilization]: mean 0.849 -> 0.855 (+1%); KS D=0.01, SMD=+0.01, PSI=0.00, p_Holm=1.000
+NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector [medications]: prevalence 8.9% -> 10.5%; SMD=+0.06, PSI=0.00, p_Holm=1.000
+Payer coverage ratio [cost]: mean 0.634 -> 0.629 (-1%); KS D=0.01, SMD=-0.01, PSI=0.00, p_Holm=1.000
+Anemia (disorder) [diagnoses]: prevalence 27.6% -> 25.3%; SMD=-0.05, PSI=0.00, p_Holm=1.000
+Outpatient visits [utilization]: mean 0.289 -> 0.286 (-1%); KS D=0.01, SMD=-0.00, PSI=0.00, p_Holm=1.000
+Insurance type [cost]: share of 'No insurance' 17.9% -> 19.4%; JS=0.02, PSI=0.00, p_Holm=1.000
+Prediabetes [diagnoses]: prevalence 30.3% -> 28.2%; SMD=-0.05, PSI=0.00, p_Holm=1.000

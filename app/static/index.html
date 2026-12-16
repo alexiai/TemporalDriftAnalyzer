@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal Drift Analyzer</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/night.css">
+<script defer src="/static/helix.js"></script><script defer src="/static/echarts.min.js"></script><script defer src="/static/charts.js"></script><script defer src="/static/review.js"></script><script defer src="/static/dashboard.js"></script></head>
+<body class="welcome">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 42 42">
+<g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M5 24Q14 2 21 21T37 18"/><path d="M5 16Q14 38 21 21T37 24"/></g></symbol></svg>
+<div id="hero">
+ <canvas id="dna" aria-label="Rotating glass DNA double helix"></canvas>
+ <div class="mast"><div class="word"><svg><use href="#mark"/></svg>TDA</div>
+ <button id="about">How it works <span>↗</span></button></div>
+ <div class="intro">
+  <div class="eyebrow">Clinical data monitoring</div>
+  <h1>Temporal<br>Drift <span>Analyzer</span></h1>
+  <p>Compare patient cohorts over time. See what changed, where it happened and which features drove the shift.</p>
+  <div class="launch"><button class="primary" data-start="resume">Open dashboard <span>↗</span></button><button data-start="custom">Upload CSV</button></div>
+  <div id="startup" role="status"></div>
+ </div>
+ <div class="base"><div class="quick">Explore samples <button data-start="pandemic">Synthea</button><button data-start="mimic">MIMIC-IV</button></div>
+ <div class="motion"><span>Drag to rotate</span><button id="pause" aria-label="Pause rotation">Ⅱ</button></div></div>
+</div>
+<aside><button class="brand" id="home" aria-label="Return to home"><svg><use href="#mark"/></svg>Temporal Drift<br>Analyzer</button><nav></nav>
+<footer>Synthea &amp; PhysioNet<br>Research use only</footer></aside>
+<main><header><div id="sources"></div><select aria-label="Comparison" id="runs"></select><button id="new" class="primary">＋ Upload CSV</button></header>
+<div id="message" role="status"></div><article>Loading study results…</article></main>
+<dialog><button id="close" aria-label="Close">×</button><div id="detail"></div></dialog>
+</body></html>

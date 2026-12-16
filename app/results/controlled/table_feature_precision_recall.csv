@@ -1,0 +1,21 @@
+method,level,precision,recall,f1
+Univariate + Holm,1,0.935,0.185,0.308
+Univariate + Holm,2,0.961,0.505,0.662
+Univariate + Holm,3,0.98,0.751,0.851
+Univariate + Holm,4,0.983,0.874,0.925
+Univariate + Holm,all,0.973,0.579,0.726
+Univariate + BH,1,0.885,0.218,0.35
+Univariate + BH,2,0.923,0.523,0.668
+Univariate + BH,3,0.97,0.751,0.847
+Univariate + BH,4,0.961,0.89,0.924
+Univariate + BH,all,0.948,0.596,0.731
+PSI > 0.1 rule,1,1.0,0.149,0.259
+PSI > 0.1 rule,2,1.0,0.436,0.607
+PSI > 0.1 rule,3,1.0,0.533,0.696
+PSI > 0.1 rule,4,1.0,0.721,0.838
+PSI > 0.1 rule,all,1.0,0.46,0.63
+C2ST-GB permutation importance,1,0.494,0.2,0.285
+C2ST-GB permutation importance,2,0.396,0.346,0.369
+C2ST-GB permutation importance,3,0.386,0.672,0.49
+C2ST-GB permutation importance,4,0.449,0.821,0.581
+C2ST-GB permutation importance,all,0.421,0.51,0.461

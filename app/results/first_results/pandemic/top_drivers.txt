@@ -1,0 +1,10 @@
+COVID-19 [diagnoses]: prevalence 0.0% -> 90.3%; SMD=+4.32, PSI=10.33, p_Holm<0.001
+Suspected COVID-19 [diagnoses]: prevalence 0.0% -> 86.7%; SMD=+3.60, PSI=9.60, p_Holm<0.001
+Fever (finding) [diagnoses]: prevalence 0.0% -> 82.6%; SMD=+3.09, PSI=8.90, p_Holm<0.001
+Cough (finding) [diagnoses]: prevalence 0.0% -> 63.7%; SMD=+1.87, PSI=6.22, p_Holm<0.001
+New diagnoses [diagnoses]: mean 0.284 -> 6.27 (+2112%); KS D=0.86, SMD=+2.30, PSI=4.69, p_Holm<0.001
+Loss of taste (finding) [diagnoses]: prevalence 0.0% -> 47.9%; SMD=+1.36, PSI=4.37, p_Holm<0.001
+Fatigue (finding) [diagnoses]: prevalence 0.0% -> 36.0%; SMD=+1.06, PSI=3.11, p_Holm<0.001
+Sputum finding (finding) [diagnoses]: prevalence 0.0% -> 30.3%; SMD=+0.93, PSI=2.54, p_Holm<0.001
+Active conditions [diagnoses]: mean 3.66 -> 9.57 (+161%); KS D=0.62, SMD=+1.43, PSI=2.31, p_Holm<0.001
+Longest stay (h) [length_of_stay]: mean 4.92 -> 60.8 (+1135%); KS D=0.64, SMD=+0.54, PSI=2.02, p_Holm<0.001

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg"><symbol viewBox="0 0 24 24" id="grid">
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </symbol><symbol viewBox="0 0 24 24" id="database">
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+      <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+    </symbol><symbol viewBox="0 0 24 24" id="activity">
+      <path d="M3 12h4l2.5-7 5 14 2.5-7h4" />
+      <path d="M4 4h16v16H4z" opacity=".15" />
+    </symbol><symbol viewBox="0 0 24 24" id="domains">
+      <circle cx="7" cy="7" r="3" />
+      <circle cx="17" cy="7" r="3" />
+      <circle cx="7" cy="17" r="3" />
+      <circle cx="17" cy="17" r="3" />
+      <path d="M10 7h4M7 10v4M17 10v4M10 17h4" />
+    </symbol><symbol viewBox="0 0 24 24" id="drivers">
+      <path d="M4 19V9M10 19V5M16 19v-7M22 19V3" />
+      <path d="M2 19h21" />
+    </symbol><symbol viewBox="0 0 24 24" id="report">
+      <path d="M6 2h9l4 4v16H6z" />
+      <path d="M14 2v5h5M9 12h7M9 16h7" />
+    </symbol><symbol viewBox="0 0 24 24" id="check">
+      <path d="M20 6 9 17l-5-5" />
+      <circle cx="12" cy="12" r="9" opacity=".18" />
+    </symbol><symbol viewBox="0 0 24 24" id="arrow">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </symbol></svg>

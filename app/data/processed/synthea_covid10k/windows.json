@@ -1,0 +1,26 @@
+{
+ "W1_2019_summer": {
+  "start": "2019-06-01",
+  "end": "2019-08-30",
+  "n_patients": 4368,
+  "n_features": 63
+ },
+ "W2_2019_autumn": {
+  "start": "2019-08-30",
+  "end": "2019-11-28",
+  "n_patients": 4390,
+  "n_features": 63
+ },
+ "W3_2020_spring": {
+  "start": "2020-02-28",
+  "end": "2020-05-28",
+  "n_patients": 8862,
+  "n_features": 63
+ },
+ "pool_W1_own_vocabulary": {
+  "start": "2019-06-01",
+  "end": "2019-08-30",
+  "n_patients": 4368,
+  "n_features": 63
+ }
+}

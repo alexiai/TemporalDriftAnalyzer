@@ -1,0 +1,5 @@
+method,false_alarm_rate [95% CI]
+Univariate + Holm,"0.030 [0.014, 0.064]"
+C2ST logistic reg.,"0.050 [0.027, 0.090]"
+C2ST decision tree,"0.050 [0.027, 0.090]"
+C2ST gradient boosting,"0.040 [0.020, 0.077]"

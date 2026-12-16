@@ -1,0 +1,1334 @@
+%pdflatex temporal_drift_report.tex
+%bibtex temporal_drift_report
+%pdflatex temporal_drift_report.tex
+%pdflatex temporal_drift_report.tex
+
+\documentclass[runningheads,a4paper,11pt]{report}
+
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage[colorlinks]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage{multirow}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{url}
+\usepackage{xcolor}
+
+\geometry{a4paper,top=3cm,left=2cm,right=2cm,bottom=3cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{Temporal Drift Analyzer}
+\fancyfoot[LE,RO]{\thepage}
+
+\renewcommand{\headrulewidth}{2pt}
+\renewcommand{\footrulewidth}{1pt}
+\renewcommand{\headrule}{\hbox to\headwidth{%
+  \color{lime}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{%
+  \color{lime}\leaders\hrule height \footrulewidth\hfill}}
+
+\hypersetup{
+pdftitle={Temporal Drift Analyzer},
+pdfauthor={Roberto Chiper et al.},
+pdfkeywords={data drift, dataset shift, two-sample test, classifier two-sample test, synthetic EHR, Synthea},
+bookmarksnumbered,
+pdfstartview={FitH},
+urlcolor=blue!60!black,
+colorlinks=true,
+linkcolor=blue!60!black,
+citecolor=black!70!blue,
+}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\linespread{1}
+\graphicspath{{figures/}}
+
+\definecolor{cref}{HTML}{2A78D6}
+\definecolor{ccur}{HTML}{EB6834}
+\definecolor{cbox}{HTML}{F0EFEC}
+
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\C}{\mathcal{C}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\begin{titlepage}
+\sloppy
+\begin{center}
+BABE\c S BOLYAI UNIVERSITY, CLUJ NAPOCA, ROM\^ ANIA
+
+FACULTY OF MATHEMATICS AND COMPUTER SCIENCE
+
+\vspace{6cm}
+
+\Huge \textbf{Temporal Drift Analyzer}
+
+\vspace{0.4cm}
+\Large Detecting and explaining drift in synthetic EHR data
+\end{center}
+
+\vspace{7cm}
+
+\begin{flushright}
+\Large{\textbf{Authors}}\\[0.3em]
+\normalsize
+Roberto Chiper, Data Science for Industry and Society\\
+Butnariu Diana Cristina, Data Science for Industry and Society\\
+Alexia Cojan, Data Science for Industry and Society
+\end{flushright}
+
+\vspace{4cm}
+
+\begin{center}
+2026-2027
+\end{center}
+\end{titlepage}
+
+\pagenumbering{gobble}
+
+\begin{abstract}
+Clinical machine-learning models are trained on yesterday's records and used on today's patients. When
+the patient mix, the coding practice or the disease landscape changes, the input distribution drifts and
+a model can fail without any visible error. Synthetic EHR data, often used to build and test such models,
+usually ignores this. We build a \emph{Temporal Drift Analyzer} that compares a reference batch with a
+current batch of EHR-derived patient profiles and answers three questions: did the data change, where
+(which features and clinical domains), and how. The method combines feature-level two-sample tests with
+multiple-testing control and effect sizes (KS, $\chi^2$, PSI) with \emph{classifier two-sample tests}:
+logistic regression, a shallow decision tree and gradient boosting trained to tell the batches apart,
+whose held-out AUC is the drift score and whose permutation importance ranks the drift drivers. Data
+come from the public Synthea COVID-19 export (10{,}000 patients simulated through the onset of the
+pandemic), turned into 63 features over six domains (demographics,
+utilisation, length of stay, cost, diagnoses, medications). On two pre-pandemic windows the analyzer
+raises no alarm (0/63 features, AUC $0.50$); at the pandemic onset it flags 45/63 features with AUC
+$0.97$ and puts COVID-19 diagnoses first. In 1{,}280 controlled runs with injected shifts of known
+location, every detector keeps its false-alarm rate at or below $0.05$; feature tests find marginal
+shifts best, while gradient-boosting C2ST is the only detector that finds a broken dependency (power
+$1.00$ when half of the ages are shuffled). On top of the analyzer we build a two-agent system: an
+analysis agent that calls the analyzer as tools, a deterministic validator, a reviewer agent and a human
+who approves the report. On 20 injected-shift scenarios the agents localise the dependency shift that the
+deterministic baseline cannot (recall $1.00$ vs.\ $0$), and the review loop removes every genuine
+validator issue of the first draft (17 of 17). In the dashboard a reviewer can request one of five
+investigations. On 100 deidentified MIMIC-IV Demo profiles, the sole admission-type signal
+disappears under a stricter threshold, illustrating the cost of a binary verdict.
+
+\vspace{0.6em}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=2pt, fill=cbox, align=center, font=\scriptsize,
+              minimum height=10mm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, black!70}]
+\node[box, fill=cref!15, text width=24mm] (ref) at (0, 0.75) {Reference window\\ (autumn 2019)};
+\node[box, fill=ccur!15, text width=24mm] (cur) at (0,-0.75) {Current window\\ (spring 2020)};
+\node[box, text width=25mm] (prof) at (3.45, 0) {Patient-window profiles\\ 63 features, 6 domains};
+\node[box, text width=27mm] (uni) at (7.05, 0.75) {Feature tests\\ KS, $\chi^2$, PSI, Holm/BH};
+\node[box, text width=27mm] (clf) at (7.05,-0.75) {Batch-origin classifier\\ C2ST: LR, tree, GB};
+\node[box, text width=25mm] (out) at (10.65, 0) {Verdict, ranked drivers,\\ explanations};
+\node[box, text width=17mm] (hum) at (13.65, 0) {Report $\rightarrow$\\ human review};
+\draw[arr] (ref.east) -- (prof.west); \draw[arr] (cur.east) -- (prof.west);
+\draw[arr] (prof.east) -- (uni.west); \draw[arr] (prof.east) -- (clf.west);
+\draw[arr] (uni.east) -- (out.west); \draw[arr] (clf.east) -- (out.west); \draw[arr] (out) -- (hum);
+\end{tikzpicture}
+\caption{Graphical abstract. Two time windows of Synthea records become patient profiles; statistical
+tests and a batch-origin classifier produce evidence that a person reviews.}
+\label{fig:graphical-abstract}
+\end{figure}
+\end{abstract}
+
+\tableofcontents
+\newpage
+{\small\listoftables\clearpage}
+\listoffigures
+\listofalgorithms
+\newpage
+
+\setstretch{1.3}
+\pagenumbering{arabic}
+
+%=====================================================================
+\chapter{Introduction}
+\label{chapter:introduction}
+
+\section{What? Why? How?}
+\label{section:what}
+
+\textbf{What.} A model that predicts admissions, length of stay or adverse events learns the joint
+distribution of its training records. After deployment, the records keep changing: the population ages,
+a payer changes its rules, a new diagnosis code is introduced, a pandemic arrives. This is \emph{data
+drift} (dataset shift): the distribution of the inputs $P(X)$ at deployment differs from the one seen in
+training \cite{morenotorres2012,gama2014,lu2019}. The problem we address is to detect such drift between
+two batches of EHR-derived records, to localise it in the features and clinical domains responsible, and
+to explain it in terms a clinician or data scientist can check.
+
+\textbf{Why.} Drift is a documented cause of silent failure in clinical AI. A widely used sepsis model
+had to be switched off at the start of COVID-19 because the patient mix changed \cite{finlayson2021};
+all state-of-the-art MIMIC models lost accuracy when trained on earlier years and tested on later ones,
+most sharply after a record-keeping change \cite{nestor2019}; and few clinical studies even measure
+temporal shift before trying to correct it \cite{guo2021}. Synthetic EHR generators such as Synthea
+\cite{walonoski2018} are widely used to build and test models, yet a static synthetic snapshot hides
+these changes. Nagarro's Challenge 5 \cite{nagarro2026} asks for a tool that makes drift ``visible and
+measurable before it causes clinical harm'' and that validates itself with injected shifts.
+
+\textbf{How.} We cast drift detection as a two-sample problem. Each window of Synthea data is turned into
+one profile per patient (63 features in six domains). Two complementary detectors are run: feature-level
+tests (KS, $\chi^2$/Fisher, missingness) with Holm or Benjamini--Hochberg correction and effect sizes,
+and \emph{classifier two-sample tests} (C2ST) \cite{lopez2017}, in which a classifier learns to tell a
+reference record from a current one; if it does better than chance on held-out records, the batches
+differ. Drift drivers are ranked by significance and effect size and cross-checked
+with the classifier's permutation importance.
+
+\section{Paper structure and original contributions}
+\label{section:structure}
+
+The interactive application adds a versioned human challenge to the workflow. The work integrates known methods rather than proposing a new test; its contributions are:
+\begin{enumerate}
+  \item a reproducible drift pipeline for EHR-derived tables that answers \emph{whether}, \emph{where} and
+  \emph{how} two batches differ (the Python package \texttt{drift\_\allowbreak analyzer});
+  \item a construction of time-windowed patient profiles (63 features, six clinical domains) from the
+  public Synthea COVID-19 export, with a stable control comparison and a natural drift case (the
+  pandemic onset);
+  \item first results comparing feature-level statistical tests with three classifier two-sample tests
+  on these comparisons;
+  \item a controlled evaluation with 1{,}280 injected shifts of known location (six shift types, four
+  magnitudes, four batch sizes) that measures false alarms, detection power and feature-level precision
+  and recall of every detector;
+  \item an agentic layer in which an LLM analysis agent uses the analyzer only through deterministic
+  tools, a rule-based validator and an LLM reviewer check its findings, and a person approves the final
+  report, with an evaluation of three variants (no LLM, one agent, two agents) on 20 fixed scenarios;
+  \item a dashboard with targeted human revision, a reproducible resource audit and a separate
+  case study on deidentified admission profiles.
+\end{enumerate}
+Chapter~\ref{section:scientificProblem} defines the problem, Chapter~\ref{chapter:stateOfArt} reviews
+related work, Chapter~\ref{chapter:proposedApproach} describes the data, EDA, pipeline and first results,
+and Chapter~\ref{chapter:s6} presents the controlled experiments, the agentic orchestration, its
+evaluation and its governance. Chapter~\ref{ch:app} tests the application on synthetic and deidentified records.
+Chapter~\ref{ch:final} assesses the delivered product and priorities for further work.
+
+%=====================================================================
+\chapter{Scientific Problem}
+\label{section:scientificProblem}
+
+\section{Problem definition}
+\label{section:problemDefinition}
+
+\subsection{Informal description}
+A hospital AI team has a \emph{reference} batch (the data a model was built on) and a \emph{current} batch
+(recent data). They need to know, before trusting the model on the current batch: (i) is the current batch
+distributed like the reference, beyond sampling noise; (ii) if not, which variables and which clinical
+domains changed (diagnoses, medications, length of stay, utilisation, cost, demographics); (iii) what
+exactly changed (``inpatient days per patient rose from 0.05 to 2.7''); (iv) are there codes that did not
+exist before. The answer must come with uncertainty and must not raise alarms on unchanged data.
+
+Why an intelligent algorithm? One test per feature cannot see changes in the \emph{relations} between
+features (e.g.\ the same age distribution but a different age--diagnosis pattern), and with 60+ features
+the number of tests makes false alarms likely unless corrected. A classifier trained to distinguish the
+batches uses all features jointly, is sensitive to such relations and directly measures how separable the
+batches are. Its weakness is interpretability, which is why we pair it with feature-level statistics.
+
+Drift in $P(X)$ is not the same as a drop in accuracy: without outcome labels the analyzer cannot show
+that a specific model became worse, and a change in $P(Y\mid X)$ (concept drift) can occur with $P(X)$
+unchanged \cite{gama2014,morenotorres2012}. The analyzer reports evidence of distribution change; a person
+decides whether it matters.
+
+\subsection{Formal description}
+Let $\R=\{x_i\}_{i=1}^{n}\sim P_\R$ and $\C=\{z_j\}_{j=1}^{m}\sim P_\C$ be independent samples of patient
+profiles in a mixed feature space $\mathcal X=\mathcal X_1\times\dots\times\mathcal X_d$ (numeric,
+binary and categorical coordinates, possibly missing). Each feature $k$ belongs to one domain
+$\delta(k)\in\{$demographics, utilisation, length of stay, cost, diagnoses, medications$\}$.
+
+\paragraph{T1, batch-level detection.} Test $H_0:P_\R=P_\C$ against $H_1:P_\R\neq P_\C$ at level $\alpha$.
+
+\paragraph{T2, feature-level localisation.} For every feature test the marginal hypothesis
+$H_0^{(k)}:P_\R(X_k)=P_\C(X_k)$, and, if any value is missing, equality of missingness rates. For numeric
+features we use the Kolmogorov--Smirnov statistic
+\[
+D_k=\sup_u\bigl|\widehat F_{\R,k}(u)-\widehat F_{\C,k}(u)\bigr|,
+\]
+for codes and categories a $\chi^2$ test of homogeneity (Fisher's exact test for sparse $2\times2$
+tables). The output is a set $\widehat S\subseteq\{1,\dots,d\}$ of drifted features with family-wise
+error controlled by Holm \cite{holm1979} or false discovery rate controlled by Benjamini--Hochberg
+\cite{benjamini1995}. Effect size is the population stability index on reference-decile bins (plus a
+missing-value bin) \cite{yurdakul2020},
+\[
+\mathrm{PSI}_k=\sum_{b}\bigl(c_b-r_b\bigr)\ln\frac{c_b}{r_b},
+\]
+where $r_b,c_b$ are the reference and current shares in bin $b$; the usual reading is $<0.1$ stable,
+$0.1$--$0.25$ moderate, $>0.25$ major.
+
+\paragraph{T3, classifier two-sample test.} Pool the batches with origin labels $\ell=0$ (reference) and
+$\ell=1$ (current), split them 50/50 stratified, fit a classifier $f$ on the first half and score the
+second. The drift score is the held-out AUC,
+\[
+\widehat{\mathrm{AUC}}=\frac{1}{n'm'}\sum_{i=1}^{n'}\sum_{j=1}^{m'}\mathbb 1\bigl[f(z_j)>f(x_i)\bigr]
++\tfrac12\,\mathbb 1\bigl[f(z_j)=f(x_i)\bigr],
+\]
+which equals $0.5$ under $H_0$. Because $f$ is fixed before the held-out records are seen, their scores
+are exchangeable under $H_0$, so the one-sided Mann--Whitney $U$ test \cite{mannwhitney1947} on the
+held-out scores is a valid test of $H_0$ without refitting. We also report the accuracy test of
+\cite{lopez2017}.
+
+\paragraph{T4, drift drivers.} Rank features by evidence and effect size (significant first, then
+PSI) and by the permutation importance \cite{breiman2001} of the classifier (drop in held-out AUC when a
+feature is shuffled), and report each feature together with its clinical domain.
+
+\paragraph{Inputs and outputs.} \emph{Inputs:} two tables with the same columns (here, two time windows of
+the Synthea CSV export), an identifier column excluded from analysis, a level $\alpha$ (default $0.05$)
+and a random seed. \emph{Outputs:} schema and quality summary; per-feature table (test, $p$, Holm and BH
+$p$, PSI, SMD, reference and current summary); batch verdicts of every detector with AUC and $p$; ranked
+drivers with a one-line explanation each; distribution plots; runtime.
+
+\subsection{Mapping to the challenge KPIs}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+\toprule
+Challenge KPI \cite{nagarro2026} & How it is measured here\\
+\midrule
+Drift detection precision/recall & Precision and recall of flagged features against shifts of known
+location injected into the data; false alarms on stable windows (Section~\ref{section:e1}).\\
+\% feature coverage & Share of features receiving a test (value and missingness): 63/63 = 100\%.\\
+Time to identify drift drivers & Wall-clock time of the full analysis, and of the agent run that writes
+the report (Sections~\ref{section:e1} and~\ref{section:agentEval}).\\
+Interpretability (human review) & One-line explanations and distribution plots of the top drivers; an
+agent-written report that a person can contest and reassess (Section~\ref{section:agents}).\\
+\bottomrule
+\end{tabular}
+\caption{Challenge KPIs and their operational definitions.}
+\label{tab:kpi}
+\end{table}
+
+%=====================================================================
+\chapter{State of the art / Related work}
+\label{chapter:stateOfArt}
+
+\section{Literature selection}
+This is a focused narrative review. It started from the references named in the challenge (Synthea,
+MIMIC-IV, TFDV, concept drift) and was extended by targeted searches on publisher sites, PubMed and the
+PMLR proceedings around five themes: drift taxonomies, two-sample tests, empirical comparisons of
+detectors, temporal shift in clinical data, and explaining or monitoring drift. \emph{Inclusion}: work
+that detects, measures or explains drift, or that provides the synthetic EHR data we use.
+\emph{Exclusion}: work on drift \emph{adaptation} only, label-dependent streaming detectors, no full
+text. Every bibliographic record was checked against the publisher or PubMed entry. For a systematic
+pass, the structured query (``dataset shift'' OR ``data drift'' OR ``distribution shift'' OR ``covariate
+shift'' OR ``temporal shift'' OR ``concept drift'') AND (detect* OR monitor* OR ``two-sample'' OR
+explain* OR measur*) AND (health* OR clinical OR EHR OR medical OR tabular OR ``synthetic data''),
+2012--2026, English, is stored as a MapwiseFox \cite{mapwisefox} configuration
+(\texttt{documentation/literature/mapwisefox\_search.yaml}) that translates it for Scopus, IEEE Xplore,
+ACM, Springer and Web of Science.
+
+\section{Taxonomy of drift}
+Moreno-Torres et al.\ \cite{morenotorres2012} unify the vocabulary: \emph{covariate shift} (change in
+$P(X)$), \emph{prior shift} (change in $P(Y)$) and \emph{concept shift} (change in $P(Y\mid X)$). The
+surveys of Gama et al.\ \cite{gama2014} and Lu et al.\ \cite{lu2019} classify drift as sudden, gradual,
+incremental or recurring and organise methods into detection, understanding and adaptation. Most of the
+detectors they review are \emph{label-based} (they monitor the error of a model on a stream).
+\textbf{Difference:} our setting is label-free and batch-based (two windows), so we target covariate
+shift with two-sample tests; we adopt their terminology (sudden vs.\ gradual) when describing the change
+points we find.
+
+\section{Two-sample tests for drift}
+Classical univariate tests (KS, $\chi^2$) are interpretable but blind to changes in dependencies and
+require multiplicity control \cite{holm1979,benjamini1995}. Gretton et al.\ \cite{gretton2012} define the
+\emph{maximum mean discrepancy} (MMD), a kernel test that compares whole multivariate distributions.
+Lopez-Paz and Oquab \cite{lopez2017} propose \emph{classifier two-sample tests}: train a binary classifier
+to distinguish the samples; held-out accuracy significantly above chance rejects $H_0$, and the classifier
+indicates where the samples differ. \textbf{Difference:} we use C2ST on small mixed-type clinical tables,
+with three classifiers of increasing capacity and a Mann--Whitney test on held-out scores instead of the
+accuracy test (it uses the full ranking, not a 0.5 threshold).
+\textbf{Why better here:} tree-based classifiers handle categorical and missing values natively and need
+no kernel bandwidth, which matters for tables that mix codes, counts and costs.
+
+\section{Empirical comparisons of shift detectors}
+Rabanser et al.\ \cite{rabanser2019} (``Failing Loudly'') compare dimensionality reductions and tests on
+image and text benchmarks under controlled shifts; univariate tests on representations of a pretrained
+classifier work well, and domain classifiers help to characterise the shift. Kore et al.\
+\cite{kore2024} test three label-free detectors on chest X-rays with natural (COVID-19) and synthetic
+drift and find that performance monitoring alone is a poor proxy for drift and that detection depends
+strongly on sample size. \textbf{Difference:} both study images; we study low-dimensional EHR tables,
+where raw features are already meaningful, and we evaluate \emph{localisation} (which features) as well as
+detection, as the challenge KPIs require. Like \cite{kore2024}, we use the COVID-19 onset as a natural
+drift case.
+
+\section{Temporal drift in clinical data}
+Nestor et al.\ \cite{nestor2019} obtain years of care for MIMIC-III and show that models trained on past
+years decay on future years, especially after the 2008 change of record-keeping system; aggregating raw
+codes into clinical concepts makes features more robust. Guo et al.\ \cite{guo2021} review 15 clinical
+studies of temporal shift: impact is measured mainly through calibration and discrimination of a model,
+and mitigation is mostly model refitting. Finlayson et al.\ \cite{finlayson2021} catalogue causes of
+dataset shift (technology, population, behaviour) and call for monitoring by AI governance teams.
+Duckworth et al.\ \cite{duckworth2021} monitor an emergency-admission model across the COVID-19 onset and
+use SHAP values to characterise which features drifted. \textbf{Difference:} these works need a deployed
+model and outcome labels; our analyzer works on the input data alone, before or without a model.
+\textbf{Why useful:} label-free monitoring is available earlier and for any downstream model; the results
+of \cite{nestor2019} motivate monitoring code-level features.
+
+\section{Explaining drift and monitoring tools}
+Kulinski and Inouye \cite{kulinski2023} define a drift \emph{explanation} as an interpretable transport
+map from the source to the target distribution (e.g.\ $k$-sparse feature shifts). Breck et al.\
+\cite{breck2019} describe Google's data validation in TFX (the TFDV tool named in the challenge):
+schema checks and per-feature distance thresholds at scale. In industry the PSI with the
+$0.1/0.25$ thresholds is common; Yurdakul and Naranjo \cite{yurdakul2020} show that its null distribution
+depends on sample size and number of bins, so fixed thresholds have no controlled error rate.
+\textbf{Difference:} we produce explanations of the simplest interpretable kind (per-feature shifts with
+effect sizes, grouped by clinical domain); we report PSI as an effect size but take decisions with
+calibrated $p$-values.
+
+\section{Synthetic EHR data}
+Synthea \cite{walonoski2018} simulates patient lifetimes with state-machine disease modules and exports
+EHR tables; the COVID-19 module \cite{walonoski2020} adds infection, testing and treatment from early 2020
+and comes with a public 10k-patient data set. \textbf{Use here:} the export gives us a natural sudden
+drift with a known cause and thousands of patients, without privacy risk.
+
+\section{LLM agents, self-correction and LLM judges}
+\label{section:relatedAgents}
+ReAct \cite{yao2023react} lets a language model interleave reasoning with actions such as calls to
+external tools, and reports fewer hallucinations than reasoning alone because facts come from the tools.
+Self-Refine \cite{madaan2023selfrefine} lets the same model critique and rewrite its own output in a
+loop. Huang et al.\ \cite{huang2024selfcorrect} temper this: without \emph{external} feedback, models
+rarely correct their reasoning and sometimes make it worse. Zheng et al.\ \cite{zheng2023judge} study
+LLMs as judges of other models' answers: strong judges agree with humans about as often as humans agree
+with each other, but they show position, verbosity and self-enhancement biases.
+\textbf{Difference:} we use these ideas with three constraints that the clinical setting needs: the
+agent may only \emph{call} the analyzer and never computes a number itself (ReAct-style tool use); the
+feedback in the refinement loop comes first from a deterministic validator, i.e.\ external feedback in the
+sense of \cite{huang2024selfcorrect}, and only second from an LLM reviewer; and a person takes the final
+decision. We measure how much each of the two reviewers contributes.
+
+\section{Human direction in scientific workflows}
+EpidemIQs \cite{epidemiqs} organises epidemic modelling into discovery, modelling, simulation,
+analysis and reporting. In its copilot mode a researcher may accept a phase or request new actions
+through comments. Our problem is narrower. A reviewer challenges a specific report and selects
+an admissible investigation and its target. A deterministic router can then verify the requested
+operation against the available columns. This makes the executed action observable, but limits
+the questions a reviewer can ask. We compare design choices here, not the systems' performance.
+
+\section{Position of this project}
+Table~\ref{tab:related} summarises the comparison. No reviewed work combines label-free detection,
+feature-level localisation organised by clinical domain and explanation on EHR-like tables; this
+combination is what the challenge asks for.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{p{0.16\textwidth}p{0.16\textwidth}p{0.2\textwidth}p{0.12\textwidth}p{0.22\textwidth}}
+\toprule
+Work & Problem & Method & Data & Difference to ours\\
+\midrule
+\cite{lopez2017} & Two-sample testing & Classifier test (C2ST) & Synthetic, images & We apply it to EHR tables and rank drivers\\
+\cite{gretton2012} & Two-sample testing & Kernel MMD & Generic & Classifier test instead of kernel\\
+\cite{rabanser2019} & Shift detection & Tests on representations & Images, text & Tabular, localisation evaluated\\
+\cite{kore2024} & Drift in imaging & 3 label-free detectors & Chest X-ray & Tabular EHR, feature-level drivers\\
+\cite{nestor2019} & Temporal decay & Model on past/future years & MIMIC-III & No labels needed\\
+\cite{duckworth2021} & Drift during COVID & SHAP on a deployed model & ED records & No model needed\\
+\cite{kulinski2023} & Explaining shift & Interpretable transport maps & Tabular, images & Simpler per-feature explanations\\
+\cite{breck2019} & Data validation & Schema + distances & Production ML & Calibrated tests, multivariate\\
+\cite{walonoski2020} & Synthetic COVID EHR & Simulation & Synthea & Our data source\\
+\cite{yao2023react} & LLM agents & Reasoning + tool calls & QA, games & Tools are the only source of numbers\\
+\cite{madaan2023selfrefine,huang2024selfcorrect} & Self-correction & Critique-and-revise loops & Text, reasoning & Deterministic validator as external feedback\\
+\cite{zheng2023judge} & LLM as judge & LLM grades answers & Chat answers & Judge checks text, not numbers; audited\\
+\bottomrule
+\end{tabular}
+\caption{Related work and how this project differs.}
+\label{tab:related}
+\end{table}
+
+%=====================================================================
+\chapter{Investigated approach}
+\label{chapter:proposedApproach}
+
+\section{Data}
+\label{section:data}
+
+\subsection{Sources and time windows}
+We use the public Synthea COVID-19 10k CSV export \cite{walonoski2020} (Table~\ref{tab:data}); no real
+patients are involved in this Synthea experiment. It contains complete records only for the last year before its export date (27 May
+2020), so we use three 90-day windows inside that year: \textbf{W1} (Jun--Aug 2019) and \textbf{W2}
+(Sep--Nov 2019), two pre-pandemic windows that should not differ, and \textbf{W3} (Mar--May 2020), the
+pandemic onset.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lllr}
+\toprule
+Export & Window & Period & Patients\\
+\midrule
+\multirow{3}{*}{COVID-19 10k \cite{walonoski2020}} & W1 & 1 Jun -- 29 Aug 2019 & 4{,}368\\
+ & W2 & 30 Aug -- 27 Nov 2019 & 4{,}390\\
+ & W3 & 28 Feb -- 27 May 2020 & 8{,}862\\
+\bottomrule
+\end{tabular}
+\caption{Data and time windows. A patient enters a window if they have at least one encounter in it.}
+\label{tab:data}
+\end{table}
+
+\subsection{Patient-window profiles}
+For each window and each patient with an encounter in it we compute one row (Table~\ref{tab:features}):
+age at window start, gender, race and ethnicity; counts of encounters by class, procedures and
+immunisations; inpatient days, longest stay and mean visit duration; total claim cost, share covered by
+the payer and insurance type at the last encounter; number of active and new conditions and medications;
+and binary indicators for the 25 most prevalent condition codes and 15 most prevalent medication codes
+(SNOMED-CT and RxNorm, chosen by pooled prevalence over the three windows). The two batches of a
+comparison must be independent samples, so a patient present in both windows is kept in only one of
+them, chosen at random.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrp{0.66\textwidth}}
+\toprule
+Domain & Features & Examples (type)\\
+\midrule
+Demographics & 4 & age (numeric), gender, race, ethnicity (categorical)\\
+Utilisation & 9 & encounters, ambulatory, wellness, outpatient, emergency, urgent-care, inpatient, procedures, immunisations (counts)\\
+Length of stay & 3 & inpatient days, longest stay (h), mean visit duration (min) (numeric)\\
+Cost & 3 & total claim cost, payer coverage ratio (numeric), insurance type (categorical)\\
+Diagnoses & 27 & active / new conditions (counts), 25 condition codes (binary)\\
+Medications & 17 & active / new medications (counts), 15 medication codes (binary)\\
+\midrule
+Total & 63 & 19 numeric, 40 binary, 4 categorical\\
+\bottomrule
+\end{tabular}
+\caption{Feature catalogue of the patient-window profiles.}
+\label{tab:features}
+\end{table}
+
+\section{Exploratory data analysis}
+\label{section:eda}
+
+Figure~\ref{fig:eda-monthly} shows the raw encounters per month. The two 2019 windows are flat; from
+February 2020 ambulatory encounters rise from about 1{,}200 to 8{,}400 per month and inpatient admissions
+from about 100 to 2{,}000 in March, the COVID-19 module at work. Patients with an encounter double from
+4{,}390 (W2) to 8{,}862 (W3).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{eda_monthly_encounters.png}
+\caption{Encounters per month by class in the COVID-19 10k export (May 2020 is partial). Shaded: the three
+windows.}
+\label{fig:eda-monthly}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+ & W1 Jun--Aug 2019 & W2 Sep--Nov 2019 & W3 Mar--May 2020\\
+\midrule
+Patients & 4{,}368 & 4{,}390 & 8{,}862\\
+Mean age (years) & 41.3 & 40.9 & 41.4\\
+Female (\%) & 59.3 & 59.6 & 53.5\\
+Mean encounters & 2.00 & 1.99 & 2.08\\
+With an inpatient stay (\%) & 3.5 & 2.8 & 19.6\\
+With an emergency visit (\%) & 8.5 & 7.7 & 3.7\\
+Mean inpatient days & 0.08 & 0.05 & 2.75\\
+Median claim cost (USD) & 129 & 129 & 258\\
+Mean active conditions & 3.75 & 3.67 & 9.72\\
+Mean active medications & 1.87 & 1.87 & 2.24\\
+Medicare / no insurance (\%) & 16.4 / 20.1 & 16.5 / 21.1 & 16.2 / 19.4\\
+Missing cells (\%) & 0.02 & 0.01 & 0.00\\
+\bottomrule
+\end{tabular}
+\caption{Window summary of the COVID-19 10k profiles.}
+\label{tab:eda-summary}
+\end{table}
+
+Table~\ref{tab:eda-summary} and Figure~\ref{fig:eda-dist} compare the windows. Age, encounter counts and
+insurance mix are almost identical in all three; the pandemic is visible in hospital use (the share of
+patients with an inpatient stay rises from 2.8\% to 19.6\%), in cost (the median doubles) and above all in
+diagnoses: Figure~\ref{fig:eda-codes} shows that COVID-19, suspected COVID-19, fever and cough go from
+absent to 64--90\% prevalence, while chronic codes (obesity, prediabetes, hypertension) stay put.
+Missing values are rare (only the mean visit duration and the coverage ratio can be undefined), so
+missingness plays no role in these comparisons.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{eda_window_distributions.png}
+\caption{Distributions in the three windows: age, encounters, claim cost and insurance.}
+\label{fig:eda-dist}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{eda_code_prevalence.png}
+\caption{Prevalence of the most frequent pre-pandemic codes and the most frequent pandemic codes.}
+\label{fig:eda-codes}
+\end{figure}
+
+Figure~\ref{fig:eda-corr} shows that the features are far from independent: age correlates with active
+conditions and Medicare, total cost with the number of encounters, wellness visits with immunisations.
+A shift in one of these relations need not change any marginal distribution, which is the argument for
+a multivariate detector next to the per-feature tests.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{eda_correlations.png}
+\caption{Spearman correlations between numeric features in W1.}
+\label{fig:eda-corr}
+\end{figure}
+
+\section{Proposed approach: the drift pipeline}
+\label{section:ProposedApproach}
+
+Algorithm~\ref{alg:pipeline} summarises the analysis of one pair of batches. Every step is deterministic
+given the seed.
+
+\algsetup{indent=1em, linenosize=\footnotesize}
+\begin{algorithm}[htbp]
+\caption{Drift analysis of a reference batch $\R$ and a current batch $\C$}
+\label{alg:pipeline}
+\begin{algorithmic}
+\REQUIRE batches $\R,\C$ with features $1..d$, level $\alpha$, seed $s$
+\STATE \textbf{Schema check:} compare columns and types; report missingness and duplicates
+\FOR{each feature $k$}
+  \STATE numeric: KS test, PSI, SMD, Wasserstein; binary/categorical: $\chi^2$ or Fisher, PSI, JS
+  \STATE if any value missing: two-proportion test on missingness
+\ENDFOR
+\STATE adjust all $p$-values with Holm (FWER) and Benjamini--Hochberg (FDR); $\widehat S\leftarrow\{k: p^{\mathrm{Holm}}_k<\alpha\}$
+\STATE pool $\R\cup\C$ with labels $0/1$; stratified 50/50 split with seed $s$
+\FOR{$f\in\{$logistic regression, decision tree (depth 4), histogram gradient boosting$\}$}
+  \STATE fit $f$ on the training half; score the held-out half
+  \STATE $\mathrm{AUC}_f$; $p_f\leftarrow$ one-sided Mann--Whitney test of held-out scores (current $>$ reference)
+\ENDFOR
+\STATE permutation importance of gradient boosting on the held-out half (AUC drop, 3 repeats)
+\STATE rank features: significant first, then PSI; attach a one-line explanation to each driver
+\STATE return verdicts, per-feature table, ranked drivers, plots and runtime
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Models.} The three classifiers span increasing capacity: L2-regularised logistic regression on
+one-hot, median-imputed and standardised features (with missing-value indicators); a depth-4 decision tree
+with at least 25 records per leaf, readable as rules; and histogram gradient boosting
+\cite{ke2017,pedregosa2011} (150 iterations, 15 leaves, learning rate 0.08), which handles categories and
+missing values natively. Hyperparameters were fixed before the evaluation runs and are not tuned per
+comparison, because tuning on the data being tested would invalidate the held-out test.
+
+\paragraph{Worked example.} For the pandemic comparison (W2 vs.\ W3, 2{,}506 vs.\ 6{,}974 patients after
+making the batches disjoint) the pipeline (i) finds no schema change; (ii) rejects 45 of 63 marginal
+hypotheses after Holm correction (50 with BH), 29 with major PSI; (iii) separates the batches almost
+perfectly: held-out AUC 0.970 (logistic regression), 0.968 (tree), 0.971 (gradient boosting), all
+$p<10^{-15}$; (iv) ranks COVID-19
+first (prevalence 0\% $\to$ 90.3\%, PSI 10.3), followed by suspected COVID-19, fever, cough and new
+diagnoses per patient (0.28 $\to$ 6.27); the gradient-boosting importance agrees on the first four;
+(v) the drifted features cover all length-of-stay and cost features, 8/9 utilisation, 21/27 diagnosis
+and 9/17 medication features, but only one demographic feature (gender: 58.9\% $\to$ 51.5\% female). The
+full analysis took 6.7\,s, permutation importance included. Figures~\ref{fig:pandemic}
+and~\ref{fig:pandemic-dist} show the drivers and their distributions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{results_pandemic_top_drivers.png}
+\caption{Pandemic onset (W3 vs.\ W2): top drift drivers by PSI (log scale), coloured by clinical domain;
+dashed lines at PSI 0.1 and 0.25.}
+\label{fig:pandemic}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{results_pandemic_distributions.png}
+\caption{Pandemic onset: reference vs.\ current prevalence of the four top drivers.}
+\label{fig:pandemic-dist}
+\end{figure}
+
+\section{Numerical validation}
+\label{section:numericalValidaion}
+
+\subsection{Methodology}
+\label{section:methodology}
+
+\paragraph{Hypotheses.} (H1) When nothing changed (W1 vs.\ W2), no detector raises an alarm at
+$\alpha=0.05$ and no feature is flagged. (H2) At the pandemic onset (W2 vs.\ W3) every detector rejects
+$H_0$ and the top-ranked drivers are the codes and measures directly affected by COVID-19. (H3) On these
+comparisons the three classifiers of increasing capacity reach similar AUC, i.e.\ the drift is visible
+in simple marginal and linear structure.
+
+\paragraph{Criteria and variables.} Independent variables: the pair of windows and the detector
+(feature-level tests with Holm or BH, C2ST with logistic regression, decision tree or gradient
+boosting). Dependent variables: number of drifted features, maximum PSI, held-out AUC and $p$-value of
+each classifier, rank of the expected drivers and runtime. Batches are made disjoint at patient level;
+classifier hyperparameters are fixed in advance; all runs use seed 7 and are reproduced by
+\texttt{scripts/run\_natural.py}.
+
+\subsection{Results}
+\label{section:results}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+ & W1 vs.\ W2 (control) & W2 vs.\ W3 (pandemic)\\
+\midrule
+Patients (reference / current) & 3{,}342 / 3{,}337 & 2{,}506 / 6{,}974\\
+Drifted features, Holm / BH (of 63) & 0 / 0 & 45 / 50\\
+Features with PSI $>0.25$ & 0 & 29\\
+Maximum PSI & 0.007 & 10.33\\
+C2ST logistic regression: AUC ($p$) & 0.499 (0.54) & 0.970 ($<10^{-15}$)\\
+C2ST decision tree: AUC ($p$) & 0.500 (0.50) & 0.968 ($<10^{-15}$)\\
+C2ST gradient boosting: AUC ($p$) & 0.504 (0.35) & 0.971 ($<10^{-15}$)\\
+Top driver & none significant & COVID-19 (0\% $\to$ 90.3\%)\\
+Runtime (s) & 5.7 & 6.7\\
+\bottomrule
+\end{tabular}
+\caption{First results on the Synthea COVID-19 windows.}
+\label{tab:results}
+\end{table}
+
+Table~\ref{tab:results} supports the three hypotheses. Between the two pre-pandemic windows no feature is
+flagged by either correction, the largest PSI is 0.007 and the three classifiers are at chance (AUC
+0.499--0.504, $p\ge0.35$): no false alarm. At the pandemic onset all detectors reject $H_0$ with AUC near
+0.97. The ranking places the COVID-19 diagnosis, suspected COVID-19, fever and cough at the top, followed
+by the number of new diagnoses per patient (0.28 $\to$ 6.27); the gradient-boosting permutation
+importance puts the same four codes first. Hospital use moves with them: inpatient admissions per
+patient rise from 0.045 to 0.25 and inpatient days from 0.05 to 2.72, while emergency visits fall from
+0.089 to 0.034.
+
+\section{Discussion}
+\label{section:discussion}
+
+The analyzer behaves as required in both cases: silent when nothing changed, and loud and specific when
+the pandemic arrived, with the drivers a clinician would expect. Feature-level tests and classifier
+tests agree, and the classifier's importance ranking confirms the statistical ranking, which makes the
+explanation more credible. Two limits are already visible. First, the pandemic shift is so strong that
+any detector finds it; comparing detectors, and measuring the KPIs of detection precision and recall,
+needs subtler shifts of known location, injected in a controlled way. Second, permutation importance
+spreads over correlated features (COVID-19 and its symptoms), so the statistical ranking is the more
+readable of the two for a reviewer. Chapter~\ref{chapter:s6} addresses the first limit with controlled
+injected shifts and builds the reviewer-facing report on top of the statistical ranking.
+
+
+%=====================================================================
+\chapter{New experiments and agentic orchestration}
+\label{chapter:s6}
+
+Chapter~\ref{chapter:proposedApproach} showed that the analyzer is silent on stable windows and loud at
+the pandemic onset. Both cases are easy: the second shift is so large that any detector finds it. This
+chapter answers two questions the first results leave open. Section~\ref{section:e1} measures how well
+each detector finds shifts of \emph{known} size and location, injected into otherwise stable data
+(experiment E1). Sections~\ref{section:agents}--\ref{section:agentsReal} add an agentic layer that turns
+the analyzer's output into a checked, human-approved report, and evaluate it on injected-shift scenarios
+and on natural Synthea windows. Section~\ref{section:governance} describes the governance of the system and
+Section~\ref{section:s6discussion} its limits.
+
+%---------------------------------------------------------------------
+\section{E1: controlled injected drift}
+\label{section:e1}
+
+\subsection{Design}
+\label{section:e1design}
+
+\paragraph{Data pool.} We rebuild the W1 profiles (summer 2019, 4{,}368 patients) with a vocabulary chosen
+on W1 alone (25 condition and 15 medication codes with prevalence $\ge1\%$), so that every code feature
+is informative before any shift is added; the pool has the same 63 features as before. Following
+Rabanser et al.\ \cite{rabanser2019}, each run draws two disjoint batches from this single pool, so that
+without injection the null hypothesis holds exactly, and then shifts the current batch in a controlled
+way.
+
+\paragraph{One run.} With seed $s$: draw 2{,}000 patients without replacement, take the first 1{,}000 as
+$\R$ and the rest as $\C$; choose the features to shift at random among the eligible ones; apply the shift
+to $\C$ only; run every detector of Algorithm~\ref{alg:pipeline}. The injector changes exactly the columns
+it reports, which is checked by unit tests, so the set of shifted features is an exact ground truth.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{L{0.13\textwidth}L{0.29\textwidth}L{0.28\textwidth}L{0.2\textwidth}}
+\toprule
+Shift type & What changes in $\C$ & Eligible features & Levels L1 / L2 / L3 / L4\\
+\midrule
+Prevalence & random 0$\to$1 flips of a code & binary codes with prevalence $<85\%$ & +1 / +2 / +5 / +10 points\\
+Count increase & extra Poisson events added to a count & integer counts with mean $\ge0.05$ & +10 / 25 / 50 / 100\% of mean\\
+Scale & value multiplied by $1+m$ & inpatient days, longest stay, mean visit duration, total claim cost & 5 / 10 / 20 / 40\%\\
+Category mix & a share $m$ of records moved to one category & gender, race, ethnicity, insurance & 2 / 5 / 10 / 20\%\\
+Missingness & a share $m$ of values deleted & features with $<5\%$ missing & 1 / 2 / 5 / 10\%\\
+Dependency & age shuffled among a share $m$ of records; every marginal unchanged & age & 10 / 25 / 50 / 100\%\\
+Mixed & three different types from the first five, on three features & as above & level of each type\\
+\bottomrule
+\end{tabular}
+\caption{Injected shift types. Single-type runs shift two features (one for dependency); mixed runs
+shift three.}
+\label{tab:e1shifts}
+\end{table}
+
+\paragraph{Run plan.} 200 null runs (no injection); 6 types $\times$ 4 levels $\times$ 30 seeds = 720
+runs; mixed shifts at 4 levels $\times$ 30 seeds = 120 runs; and a sample-size study with the mixed shift
+at level 2 for batches of 250, 500 and 2{,}000 records (90 runs) plus 150 null runs at those sizes, i.e.\
+\textbf{1{,}280 runs}. All batches have 1{,}000 records except in the sample-size study. Seeds start at
+10{,}000 and were not used while methods and thresholds were developed (development used seeds below
+100). The whole experiment ran in 5.3 minutes on 12 CPU cores.
+
+\subsection{Methodology}
+\label{section:e1method}
+
+\paragraph{Hypotheses.} (H4) On null runs every batch-level detector keeps its false-alarm rate at the
+nominal $\alpha=0.05$. (H5) The detectors are complementary: feature-level tests are stronger on
+marginal shifts, gradient-boosting C2ST on the dependency shift, which by construction no marginal test
+can see. (H6) Feature-level localisation with Holm correction has high precision, and its recall grows
+with the size of the shift. (H7) Detection power grows with the number of records per batch.
+
+\paragraph{Detectors and metrics.} Batch level: \emph{univariate + Holm} (alarm if any feature has
+$p^{\mathrm{Holm}}<0.05$) and C2ST with logistic regression, decision tree and gradient boosting (alarm
+if $p<0.05$). We report false-alarm rate and detection power (share of runs with an alarm) with Wilson
+95\% intervals \cite{wilson1927}, and compare univariate tests with C2ST gradient boosting on the same
+runs with the exact McNemar test \cite{mcnemar1947}. Feature level: features flagged by Holm, by
+Benjamini--Hochberg, by the industry rule $\mathrm{PSI}>0.1$, and by C2ST permutation importance
+(mean drop $\ge0.005$ and mean minus two standard deviations $>0$, only when the C2ST is significant).
+Precision and recall are pooled over runs (micro-averages) and computed on the marginal shift types; the
+dependency shift has no marginal signal to localise. For rankings we report recall@$k$ with $k$ the
+number of shifted features, for three orderings: by $p$-value, by PSI and by permutation importance.
+
+\subsection{Results}
+\label{section:e1results}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Detector & False-alarm rate [95\% CI] & Runs with a flagged feature (mean number)\\
+\midrule
+Univariate + Holm & 0.030 [0.014, 0.064] & 0.030 (0.04)\\
+C2ST logistic regression & 0.050 [0.027, 0.090] & --\\
+C2ST decision tree & 0.050 [0.027, 0.090] & --\\
+C2ST gradient boosting & 0.040 [0.020, 0.077] & 0.040 (0.16), permutation importance\\
+\midrule
+Univariate + BH & -- & 0.030 (0.04)\\
+PSI $>0.1$ rule & -- & 0.000 (0.00)\\
+\bottomrule
+\end{tabular}
+\caption{E1 null runs (200 pairs of batches of 1{,}000 records from the same pool).}
+\label{tab:e1null}
+\end{table}
+
+\paragraph{False alarms (H4).} Table~\ref{tab:e1null}: all four detectors stay at or below
+$\alpha=0.05$ and every confidence interval contains it, so H4 holds. Holm is conservative (0.030). On
+the same null runs, at most 4\% of runs have any feature flagged.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{e1_detection_power.png}
+\caption{E1 detection power by shift type and level (30 runs per point, batches of 1{,}000). The level
+labels give the injected magnitude; dotted line: $\alpha=0.05$.}
+\label{fig:e1power}
+\end{figure}
+
+\paragraph{Detection power (H5).} Figure~\ref{fig:e1power} shows the power curves. Over the 840 shifted
+runs with 1{,}000 records, power is 0.650 for univariate + Holm and 0.532, 0.605 and 0.694 for C2ST with
+logistic regression, tree and gradient boosting; without the dependency shift it is 0.751, 0.612, 0.646
+and 0.699, and at levels 3--4 without dependency 0.981, 0.864, 0.883 and 0.944. Three patterns stand
+out. (i) The dependency shift is invisible to marginal tests (univariate power 0.03--0.07 at every
+level), while gradient boosting finds it from level 2 (0.63) and always at levels 3 and 4 (1.00); the
+tree reaches 0.80 only at level 4 and logistic regression never exceeds 0.07. (ii) Missing values are
+caught by the univariate missingness test from 2\% deleted values (power 1.00), well before any
+classifier. (iii) Small prevalence changes are hard for every detector: at $+1$ and $+2$ points no
+detector exceeds 0.17, at $+5$ points univariate tests reach 0.93. The scale shift is found at every
+level by the KS test, the tree and gradient boosting (1.00), but not by logistic regression (0.37--0.73),
+which sees only a small shift of the standardised mean of a heavy-tailed variable. The paired comparison
+in Table~\ref{tab:e1mcnemar} confirms the complementarity: univariate tests win on missingness and
+category mix, gradient boosting on counts and dependency. H5 holds. Raising an alarm when \emph{either}
+of the two fires gives power 0.775, at the price of a false-alarm rate of 0.070 (14/200).
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Shift type (120 runs each) & Only univariate alarms & Only C2ST-GB alarms & McNemar $p$\\
+\midrule
+Missingness & 32 & 3 & $<10^{-4}$\\
+Category mix & 17 & 5 & 0.017\\
+Prevalence & 10 & 5 & 0.302\\
+Mixed & 7 & 4 & 0.549\\
+Scale & 0 & 0 & 1.000\\
+Count increase & 1 & 12 & 0.003\\
+Dependency & 1 & 76 & $<10^{-4}$\\
+\bottomrule
+\end{tabular}
+\caption{E1 paired comparison of univariate + Holm and C2ST gradient boosting on the same shifted runs.}
+\label{tab:e1mcnemar}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & & \multicolumn{4}{c}{Recall by level} & \\
+\cmidrule(lr){3-6}
+Feature-level method & Precision & L1 & L2 & L3 & L4 & F1 (all)\\
+\midrule
+Univariate + Holm & 0.973 & 0.185 & 0.505 & 0.751 & 0.874 & 0.726\\
+Univariate + BH & 0.948 & 0.218 & 0.523 & 0.751 & 0.890 & 0.731\\
+PSI $>0.1$ rule & 1.000 & 0.149 & 0.436 & 0.533 & 0.721 & 0.630\\
+C2ST-GB permutation importance & 0.421 & 0.200 & 0.346 & 0.672 & 0.821 & 0.461\\
+\bottomrule
+\end{tabular}
+\caption{E1 feature-level localisation on the marginal shift types (precision pooled over all levels).}
+\label{tab:e1pr}
+\end{table}
+
+\paragraph{Localisation (H6).} Table~\ref{tab:e1pr}: Holm flags almost only shifted features
+(precision 0.973) and finds 18.5\% of them at level 1 and 87.4\% at level 4; overall recall is 0.579.
+BH trades a little precision for recall, as expected. The PSI rule never flags a wrong feature but misses
+more (recall 0.460), and permutation importance is the weakest localiser (precision 0.421): when one
+feature changes, the classifier also uses features correlated with it. H6 holds. Rankings tell a
+complementary story (Table~\ref{tab:e1rank}): for marginal shifts the $p$-value or PSI ordering puts the
+shifted features first, while for the dependency shift only the importance ordering does
+(recall@$k$ 0.800 against 0.033 for the $p$-value ordering). This is the reason the agents of
+Section~\ref{section:agents} use an importance-based tool to localise drift that no feature test sees.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{$p$-value order} & \multicolumn{2}{c}{PSI order} & \multicolumn{2}{c}{Importance order}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Shift type & R@$k$ & R@5 & R@$k$ & R@5 & R@$k$ & R@5\\
+\midrule
+Prevalence & 0.562 & 0.638 & 0.458 & 0.512 & 0.479 & 0.592\\
+Count increase & 0.667 & 0.717 & 0.771 & 0.825 & 0.696 & 0.846\\
+Scale & 0.721 & 0.721 & 0.721 & 0.721 & 0.596 & 0.892\\
+Category mix & 0.583 & 0.638 & 0.488 & 0.588 & 0.462 & 0.588\\
+Missingness & 0.988 & 0.996 & 0.996 & 0.996 & 0.588 & 0.683\\
+Mixed & 0.700 & 0.728 & 0.678 & 0.725 & 0.458 & 0.561\\
+Dependency & 0.033 & 0.075 & 0.342 & 0.825 & 0.800 & 0.892\\
+\bottomrule
+\end{tabular}
+\caption{E1 ranking of drift drivers: mean recall of the shifted features among the top $k$ ($k$ = number
+of shifted features) and the top 5, all levels.}
+\label{tab:e1rank}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{e1_sample_size.png}
+\caption{E1 sample-size study: power on the mixed shift at level 2 (30 runs per point).}
+\label{fig:e1size}
+\end{figure}
+
+\paragraph{Sample size and runtime (H7).} Figure~\ref{fig:e1size}: with 250 records per batch no detector
+exceeds a power of 0.47 on the mixed level-2 shift; with 2{,}000 records univariate + Holm reaches 0.967
+and gradient boosting 0.933. Power grows steadily with batch size for univariate tests and gradient
+boosting; the tree dips slightly at 1{,}000 records (0.70 against 0.73 at 500), and logistic regression
+stays at 0.63--0.67 from 500 records on. The false-alarm rate stays between 0 and 0.08 at every size (50
+null runs per size, 200 at 1{,}000). H7 holds for the two detectors we rely on most. Per run of $1{,}000+1{,}000$ records the 63 feature tests take 0.10\,s on
+average, logistic regression and tree C2ST 0.03\,s each, and gradient-boosting C2ST with permutation
+importance 2.86\,s (95th percentile 3.38\,s).
+
+\subsection{What E1 changes in the use of the analyzer}
+\label{section:e1discussion}
+No single detector is enough: univariate tests are the most powerful on marginal shifts and the most
+precise localisers; gradient-boosting C2ST is the only detector of a broken dependency and its importance
+is the only ranking that points to it. Combining detectors has a price, which E1 quantifies: an alarm
+when \emph{any} of the four batch-level detectors fires happens in 30 of the 200 null runs (15.0\%),
+three times $\alpha$. A Bonferroni split of $\alpha$ over the four detectors ($0.0125$ each) brings this
+back to 6/200 (3.0\%) and lowers the power on shifted runs only from 0.810 to 0.744. We report this as a
+recommended change to the verdict rule of the agents (Section~\ref{section:s6discussion}).
+
+%---------------------------------------------------------------------
+\section{Agentic orchestration}
+\label{section:agents}
+
+\subsection{Design principles}
+The analyzer produces a table of evidence; a reviewer needs a short, correct report. We let language
+models write that report, under four principles. (1) \textbf{The LLM computes nothing.} Every number comes
+from a deterministic tool that wraps the existing analyzer; the model chooses tools, copies values and
+writes text, as in ReAct \cite{yao2023react}. (2) \textbf{Rules first, then judgement.} The analysis
+agent follows explicit decision rules, and a deterministic validator checks the rules and every number;
+an LLM reviewer then checks only what code cannot: direction words, stated causes, consistency and
+scope. (3) \textbf{External feedback.} Revisions are driven by the validator's findings, the kind of
+external feedback that makes self-correction work \cite{huang2024selfcorrect,madaan2023selfrefine}.
+(4) \textbf{A person decides.} No report is final before a human approves or rejects it.
+
+\subsection{Architecture}
+\label{section:agentArch}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=2pt, fill=cbox, align=center, font=\scriptsize,
+              minimum height=10mm, inner sep=3pt, text width=26mm},
+  llm/.style={box, fill=ccur!18},
+  hum/.style={box, fill=cref!18},
+  arr/.style={-{Stealth[length=2mm]}, thick, black!70},
+  lab/.style={font=\tiny, text=black!75, align=center}]
+\node[box] (core) at (0,0) {\texttt{core\_analysis}\\ deterministic analyzer};
+\node[llm] (agent) at (4.3,0) {\texttt{analysis\_agent}\\ LLM with 5 tools};
+\node[box] (tools) at (4.3,-2.4) {\texttt{tools}\\ analyzer calls};
+\node[box] (val) at (8.6,0) {\texttt{validate}\\ checks V1--V11};
+\node[llm] (rev) at (12.9,0) {\texttt{reviewer}\\ LLM, rules Q1--Q4};
+\node[hum] (hum) at (12.9,-2.4) {\texttt{human\_approval}\\ approve / reject};
+\node[box] (rep) at (12.9,-4.6) {\texttt{write\_report}\\ versioned results};
+\draw[arr] (core) -- node[lab, above]{JSON\\summary} (agent);
+\draw[arr] ([xshift=-4mm]agent.south) -- node[lab, left]{tool call} ([xshift=-4mm]tools.north);
+\draw[arr] ([xshift=4mm]tools.north) -- node[lab, right]{result} ([xshift=4mm]agent.south);
+\draw[arr] (agent) -- node[lab, above]{submitted\\findings} (val);
+\draw[arr] (val) -- node[lab, above]{V2} (rev);
+\draw[arr] (val.south) |- node[lab, pos=0.75, below]{V1: no reviewer} (hum.west);
+\draw[arr] (rev.north) to[out=160, in=20] node[lab, above]{revise and round $<2$: issues and feedback} (agent.north);
+\draw[arr] (rev) -- node[lab, right]{approve, or round 2} (hum);
+\draw[arr] (hum) -- node[lab,right]{final decision} (rep);
+\draw[arr] (hum.south west) -- (11,-3.95) -- (0,-3.95) node[midway,below,lab]{Revision router: selected investigation, then restart with evidence} -- (core.south);
+\end{tikzpicture}
+\caption{The agent graph (LangGraph). Grey: deterministic code; orange: LLM; blue: the person. The V1
+variant skips the reviewer.}
+\label{fig:agentGraph}
+\end{figure}
+
+The system is a LangGraph \cite{langgraph} state graph (Figure~\ref{fig:agentGraph}). The run state holds
+the two batches, the core analysis, the conversation, the tools called, the current findings, the open
+issues, the review round, the status and token counters. \texttt{core\_analysis} runs the analyzer of
+Chapter~\ref{chapter:proposedApproach} once and sends the agent a JSON summary: batch sizes, the number
+of drifted features (Holm and BH), AUC and $p$ of the three C2ST, the ten top-ranked features with their
+reference and current values, PSI and $p^{\mathrm{Holm}}$, the five most important features, and any
+schema problem. Values are rounded to four decimals and $p$-values to three significant digits, and the
+same rounding is used everywhere, so that a value copied by the model can be matched exactly.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\begin{tabular}{L{0.23\textwidth}L{0.38\textwidth}L{0.31\textwidth}}
+\toprule
+Tool & What it does & Returns\\
+\midrule
+\texttt{get\_feature\_detail}\newline(feature) & reads the feature's row of the analysis & test, statistic, $p$, Holm and BH $p$, PSI, SMD, values, missing rates\\
+\texttt{compare\_distribution}\newline(feature) & compares the feature in $\R$ and $\C$ & quantiles, prevalences or the shares of the top 6 categories\\
+\texttt{c2st\_without\_feature}\newline(feature) & refits gradient-boosting C2ST without the feature, same seed and split & AUC with and without it, $\mathrm{auc\_drop}$\\
+\texttt{subgroup\_drift}\newline(column) & reruns the feature tests inside each gender, age band (0--17, 18--44, 45--64, 65+) or insurance group & per group: sizes, drifted features (Holm), top 3; groups with $<200$ records marked insufficient\\
+\texttt{submit\_findings}\newline(findings) & hands over the result; computes nothing & --\\
+\bottomrule
+\end{tabular}
+\caption{Tools of the analysis agent. Unknown features or columns return an error message, never an
+exception, so that the agent can correct itself.}
+\label{tab:tools}
+\end{table}
+
+\subsection{Analysis agent}
+The analysis agent receives the summary and follows rules R1--R10 of its system prompt
+(Table~\ref{tab:rules}). Its output is a typed object: verdict (\emph{drift} / \emph{no drift}), drift
+type (\emph{none}, \emph{marginal}, \emph{dependency}), up to ten drivers, up to three subgroup notes and a
+summary. Each driver has a rank, feature, domain, an evidence type (\emph{univariate},
+\emph{c2st\_without\_feature} or \emph{both}), a claim copied from the tools (statistic, reference and
+current value, PSI, $p^{\mathrm{Holm}}$), the AUC drop when relevant, and an explanation of at most 40
+words. A run may use at most 8 tool calls and 12 LLM calls; if the model answers without calling a tool it
+is reminded once, and the next answer is forced to be \texttt{submit\_findings}.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lL{0.82\textwidth}}
+\toprule
+Rule & Content\\
+\midrule
+R1 & If some feature drifts (Holm), call \texttt{get\_feature\_detail} for the first $\min(5,n_{\mathrm{drift}})$ of them.\\
+R2 & If no feature drifts but a C2ST has $p<\alpha$, call \texttt{c2st\_without\_feature} for the 3 most important features.\\
+R3 & If some feature drifts, call \texttt{c2st\_without\_feature} for the most important feature.\\
+R4 & If the verdict is drift, call \texttt{subgroup\_drift} for age band and for gender.\\
+R5 & Verdict = drift if some feature drifts (Holm) or some C2ST has $p<\alpha$; otherwise no drift.\\
+R6 & Drift type: none (no drift), marginal (some feature drifts), dependency (no feature drifts, C2ST significant).\\
+R7 & Marginal: drivers are the drifted features in ranking order (at most 10), with claims copied from the tools; evidence \emph{both} if $\mathrm{auc\_drop}\ge0.02$, else \emph{univariate}.\\
+R8 & Dependency: drivers are the features with $\mathrm{auc\_drop}\ge0.02$, by decreasing drop, without claims; if none, the summary says the change could not be localised.\\
+R9 & At most 40 words per explanation and 120 in the summary; percentages with one decimal; say what changed, not why, unless the cause is itself a feature; no medical advice.\\
+R10 & Finish by calling \texttt{submit\_findings} exactly once (again after review feedback).\\
+\bottomrule
+\end{tabular}
+\caption{Decision rules of the analysis agent (system prompt, abridged).}
+\label{tab:rules}
+\end{table}
+
+\subsection{Validator and reviewer}
+\label{section:validator}
+\paragraph{Validator.} Deterministic code recomputes, from the session, everything the rules imply and
+compares it with the findings (Table~\ref{tab:validator}). For V9 it removes feature names and
+descriptions from the text (codes and doses are not data), extracts every number and requires it to match
+a value returned by a tool or one of a few constants, within half a unit of its last written decimal.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabular}{lL{0.62\textwidth}L{0.22\textwidth}}
+\toprule
+Check & Condition & Tolerance\\
+\midrule
+V1 & findings match the schema & --\\
+V2, V3 & verdict and drift type equal those implied by R5 and R6 & exact\\
+V4 & every driver is a feature of the data & exact\\
+V5, V6 & every driver is supported, and the driver list (set and order) equals the one implied by R7/R8 & exact\\
+V7 & claim values equal the analyzer's & proportions $\pm0.0005$; means, PSI 0.5\% relative; $p$ 1\% relative\\
+V8 & evidence type agrees with the presence and value of claim and AUC drop & AUC drop $\pm0.0005$\\
+V9 & every number in the text comes from a tool result & half a unit of the last decimal\\
+V10 & word limits of R9 & exact\\
+V11 & if drift: subgroup analysis by age band and gender was run & exact\\
+\bottomrule
+\end{tabular}
+\caption{Checks of the deterministic validator.}
+\label{tab:validator}
+\end{table}
+
+\paragraph{Reviewer.} A second LLM receives the findings, the validator's issues, the core summary and
+all tool results, and checks four rules: Q1 direction words match the values, Q2 no cause is stated unless
+it is itself a feature in the data, Q3 the summary agrees with the findings, Q4 no medical advice. It
+returns a decision, a list of issues and feedback. The final decision is \emph{revise} if the validator
+found any issue or the reviewer asks for a revision; it is enforced by code, not left to the model. A
+revision sends the issues and feedback back to the analysis agent; after two revision rounds the run goes
+to the person with status \emph{failed review} and the open issues listed in the report.
+
+\subsection{Human approval, report and log}
+The local dashboard requires Gemini for report generation. A person can approve a checked
+report, close it as rejected or request one targeted revision. A deterministic LangGraph router
+executes the selected investigation. Only the sensitivity check changes the threshold, to
+$\alpha/4=0.0125$ or $0.01$ per detector on the same cohorts and seed. Other routes inspect a
+feature distribution, refit gradient boosting without one feature, compare eligible subgroups
+or revise the interpretation. The agent receives the prior findings, request and evidence.
+Validation checks for an updated summary and the reviewer checks whether it addresses the request.
+The second human decision is final. The CLI retains a comment and a Bonferroni retry on rejection.
+The automated evaluation uses the original threshold throughout. CLI outputs include versioned findings, the review result, the
+decision, a Markdown report (verdict, detectors, drivers with values and explanations, subgroups, review,
+decision, provenance) and \texttt{log.jsonl}, one event per line for every node, LLM call (with tokens),
+tool call (with arguments and a preview of the result), validation, review and human decision. Every
+report ends with the sentence ``Evidence only: drift in the input data does not show that any model
+became less accurate.''
+
+\subsection{Implementation}
+\label{section:agentImpl}
+The agents are a Python package on top of \texttt{drift\_analyzer}, with LangGraph 1.2.25
+and LangChain 1.5.2; schemas use Pydantic. Both agents use Google's \texttt{gemini-3.1-flash-lite}
+\cite{geminiapi} through the free tier of the Gemini API, at temperature 0, with at most 2{,}000 output
+tokens per answer, a 120\,s timeout, up to six retries and a client-side limit of 10 requests per
+minute. The original evaluation used 49 offline tests (tools, validator, routing, report files, the
+whole graph with a scripted stand-in for the LLM, the evaluation) and one end-to-end test against the real
+model.
+
+%---------------------------------------------------------------------
+\section{Evaluation of the agents}
+\label{section:agentEval}
+
+\subsection{Methodology}
+\paragraph{Variants.} \textbf{V0} is a deterministic baseline without LLM: findings by R5--R8 with
+template text, no \texttt{c2st\_without\_feature} and no subgroups. \textbf{V1} is the analysis agent alone;
+the validator runs once to count issues but there is no review loop. \textbf{V2} is the full graph of
+Figure~\ref{fig:agentGraph}. All variants are auto-approved during the evaluation.
+
+\paragraph{Scenarios.} Twenty fixed scenarios from the E1 pool, built exactly as an E1 run, with seeds
+50{,}001--50{,}020, distinct from all E1 seeds: two without shift (S01--S02); two per marginal type at level
+3 on two features (S03--S12: prevalence, count increase, scale, category mix, missingness); four mixed
+shifts at level 3 on three features (S13--S16); and four dependency shifts at level 4, i.e.\ all ages
+shuffled (S17--S20). Each scenario is run by each variant: 60 runs.
+
+\paragraph{Metrics and hypotheses.} Per run: correct verdict; drivers compared with the injected features
+(true positives, precision, recall, pooled by group); validator issues at the first submission and at the
+end; reviewer issues at the end; LLM calls, tokens and time. (H8) On dependency shifts V0 has recall 0,
+because it cannot localise them, while V1 and V2 find the shuffled feature. (H9) On marginal and mixed
+shifts the three variants have the same precision and recall, because they follow the same rules. (H10) V2
+ends with fewer validator issues than V1. (H11) Cost grows from V0 to V1 to V2.
+
+\subsection{Results}
+\label{section:agentResults}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccccc}
+\toprule
+ & & Verdict & & & Validator- & Validator issues & Reviewer & Input & Time\\
+Variant & Group (runs) & accuracy & Precision & Recall & clean runs & first $\to$ end & issues & tokens & (s)\\
+\midrule
+V0 & none (2) & 1.00 & -- & -- & 1.00 & 0.00 $\to$ 0.00 & -- & 0 & 2.9\\
+ & single (10) & 1.00 & 1.00 & 0.70 & 1.00 & 0.00 $\to$ 0.00 & -- & 0 & 2.5\\
+ & mixed (4) & 1.00 & 1.00 & 0.83 & 1.00 & 0.00 $\to$ 0.00 & -- & 0 & 2.6\\
+ & dependency (4) & 1.00 & -- & 0.00 & 1.00 & 0.00 $\to$ 0.00 & -- & 0 & 2.5\\
+\midrule
+V1 & none (2) & 0.50 & 0.00 & -- & 0.50 & 2.50 $\to$ 2.50 & -- & 4{,}929 & 14.4\\
+ & single (10) & 1.00 & 1.00 & 0.70 & 0.20 & 0.90 $\to$ 0.90 & -- & 9{,}438 & 21.4\\
+ & mixed (4) & 1.00 & 1.00 & 0.83 & 0.25 & 1.00 $\to$ 1.00 & -- & 7{,}875 & 16.7\\
+ & dependency (4) & 1.00 & 0.50 & 1.00 & 0.75 & 0.25 $\to$ 0.25 & -- & 10{,}764 & 22.3\\
+\midrule
+V2 & none (2) & 1.00 & -- & -- & 1.00 & 2.50 $\to$ 0.00 & 0.00 & 10{,}782 & 25.9\\
+ & single (10) & 1.00 & 1.00 & 0.70 & 1.00 & 0.90 $\to$ 0.00 & 0.40 & 24{,}155 & 47.1\\
+ & mixed (4) & 1.00 & 1.00 & 0.83 & 1.00 & 1.00 $\to$ 0.00 & 2.00 & 34{,}239 & 74.1\\
+ & dependency (4) & 1.00 & 0.50 & 1.00 & 0.50 & 0.25 $\to$ 0.50 & 0.00 & 27{,}309 & 64.7\\
+\bottomrule
+\end{tabular}
+\caption{Agent evaluation on the 20 scenarios. Precision and recall of the drivers are pooled per group;
+issue counts, tokens and time are means per run. V0 is validator-clean by construction.}
+\label{tab:agentEval}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{agents_eval.png}
+\caption{Agent evaluation: share of runs that end without validator issues, and mean input tokens per
+run, by variant and shift group.}
+\label{fig:agentEval}
+\end{figure}
+
+Table~\ref{tab:agentEval} and Figure~\ref{fig:agentEval} summarise the 60 runs.
+
+\paragraph{Localisation (H8, H9).} On the four dependency scenarios V0 reports drift but no driver
+(recall 0), exactly as its rules prescribe. V1 and V2 call \texttt{c2st\_without\_feature} and find
+age in all four (removing it lowers the gradient-boosting AUC by 0.27--0.30, from 0.77--0.80): recall 1.00,
+so H8 holds. Their precision is 0.50 because they also report insurance, whose removal lowers the AUC by
+0.034--0.037, above the 0.02 threshold. This is not a random error: shuffling ages breaks the relation
+between age and Medicare coverage at 65, so insurance is part of the broken dependency even though it was
+not the injected column. On the single and mixed scenarios the three variants report the same drivers in
+every scenario, so precision (1.00) and recall (0.70 and 0.83) are identical, and H9 holds; the recall
+below 1 comes from shifted features that the analyzer itself does not flag at level 3, not from the
+agents.
+
+\paragraph{First drafts and the review loop (H10).} The first submissions of V1 and V2 had the same
+validator issues in every scenario (same prompt, temperature 0): 19 issues in 13 of the 20 runs. Eight are an
+evidence type \emph{both} without the AUC drop, three a category written as ``share of `X'\,'' instead of
+``X'', three numbers not found in any tool result, and five come from one false alarm (S02, below). V1 keeps
+all of them: only 7 of its 20 runs end validator-clean. V2 ends validator-clean in 18 of 20, and all 17
+genuine issues of the first drafts are fixed; the two that remain are false positives of the validator
+(Section~\ref{section:s6discussion}). By validator issues H10 holds clearly (single: 1.00 vs.\ 0.20;
+mixed: 1.00 vs.\ 0.25). It does not hold once the reviewer's own complaints are counted: 9 of the 20 V2
+runs end with status \emph{failed review}, 7 of them only because of the reviewer.
+
+\paragraph{The false alarm in S02.} In one of the two runs without shift, all three C2ST had AUC below 0.5
+($p\ge0.05$) and no feature drifted, so R5 implies \emph{no drift}. The V1 agent nevertheless applied R2,
+found an AUC drop of 0.022 for age on a classifier at chance level and declared a dependency drift. The
+validator raised five issues (verdict, drift type, unsupported driver, driver list, missing subgroups);
+in V2 the agent corrected the verdict after one round and the reviewer approved. This is the clearest case
+of what the validator adds: the model's rule-following is good but not reliable, and the check is cheap.
+
+\paragraph{The LLM reviewer.} Over the 46 reviews of the V2 runs, the validator had found issues in 17 and
+the reviewer always agreed to revise. In 18 of the other 29 reviews the validator found nothing, yet the
+reviewer asked for a revision. At the end of the runs the reviewer had raised 12 issues in 7 runs; 5 of
+them used codes outside Q1--Q4. Reading them one by one, 4 are justified (three changes in prevalence
+attributed to missing values, a cause that Q2 forbids, and one prevalence claim whose significance
+actually came from the missingness test), 6 contradict the rules or the tool results (a direction
+``mismatch'' whose own text says the direction is correct, an AUC drop demanded for a univariate driver, a
+third driver that does not exist, a subgroup note that the subgroup tool supports, a factual statement on
+missing values read as a cause, and a one-decimal percentage that R9 requires), and 2 are unclear. The
+reviewer therefore finds real problems the validator cannot see, but at this model size it raises more
+wrong objections than right ones, in line with the known limits of LLM judges
+\cite{zheng2023judge}; in one run (S20) its requests even introduced a new validator issue in the final
+draft.
+
+\paragraph{Cost (H11).} Mean input tokens per run are 0 (V0), 8{,}940 (V1) and 25{,}465 (V2); output tokens
+0, 462 and 1{,}366; LLM calls 0, 2.45 and 6.1; time 2.6\,s, 20.0\,s and 53.9\,s. H11 holds: the reviewer
+loop costs about 2.8 times the tokens of the single agent. The whole evaluation used 171 LLM calls,
+688{,}099 input and 36{,}553 output tokens, within the free tier.
+
+%---------------------------------------------------------------------
+\section{The agents on the natural Synthea windows}
+\label{section:agentsReal}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+ & Control (W1 vs.\ W2) & Pandemic (W2 vs.\ W3)\\
+\midrule
+Patients (reference / current) & 3{,}342 / 3{,}337 & 2{,}506 / 6{,}974\\
+Verdict, drift type & no drift, none & drift, marginal\\
+Drivers & none & 10; first COVID-19 (0\% $\to$ 90.3\%)\\
+Tool calls / LLM calls & 0 / 2 & 8 / 5\\
+Review & approved, 0 rounds & approved after 1 round\\
+Human decision & approved & approved\\
+Input / output tokens & 5{,}429 / 133 & 29{,}422 / 2{,}856\\
+Time (s) & 35.8 & 46.7\\
+\bottomrule
+\end{tabular}
+\caption{The full system (V2) on the comparisons of Chapter~\ref{chapter:proposedApproach}, with a person
+approving the reports.}
+\label{tab:agentReal}
+\end{table}
+
+Table~\ref{tab:agentReal} shows the full system on the two Synthea comparisons, with a team member approving
+at the prompt. On the control comparison nothing drifts and no C2ST is significant, so no rule asks for a
+tool; the agent submitted \emph{no drift} directly and the reviewer approved. On the pandemic comparison the
+agent called \texttt{get\_feature\_detail} for the five top drifted features, \texttt{c2st\_without\_feature}
+for COVID-19 and \texttt{subgroup\_drift} for age band and gender, which is exactly the 8-call budget of
+R1+R3+R4. Its first draft listed only those five drivers; the validator (V6) required the ten of R7, the
+agent added them, and the reviewer approved. The drivers are COVID-19, suspected COVID-19, fever, cough,
+new diagnoses (0.28 $\to$ 6.27 per patient), loss of taste, fatigue, sputum, active conditions and the
+longest stay (4.9 $\to$ 60.8 hours), all with evidence \emph{univariate}: removing COVID-19 lowers the
+AUC by only 0.0005, because its symptoms carry the same signal, as noted in
+Section~\ref{section:discussion}. Both results agree with Chapter~\ref{chapter:proposedApproach}, and the
+reports are approved by a person.
+
+%---------------------------------------------------------------------
+\section{Governance}
+\label{section:governance}
+
+\paragraph{Human oversight.} The system recommends; a person decides. Every report on real data is final
+only after a named person approves or rejects it; the decision, request and time are stored with the
+report. The web review records the selected action and investigation. This supports efficient
+correction \cite{amershi2019}. Uploaded data require permission before aggregate evidence is sent to Gemini. This follows the call for AI
+governance teams in clinical settings \cite{finlayson2021} and mirrors the human-oversight principle of
+the EU AI Act for high-risk systems \cite{euaiact2024}.
+
+\paragraph{Accountability and traceability.} The CLI records events with tool arguments, result previews,
+token counts, checks and decisions. Its run folder retains findings and decision history.
+The web application uses an in-memory checkpoint. Reviewers must export evidence before
+leaving. A typed reviewer name is a declaration, not verified identity. The experiment lock
+file describes the original evaluation environment.
+
+\paragraph{Bounded autonomy.} The model can request only the five tools of
+Table~\ref{tab:tools}. In each human round the analysis agent can request up to eight evidence
+calls, and the two agents share a twelve-call model budget with up to two internal revisions.
+A human may request one further round. The router's deterministic work is additional.
+The new round resets the agent budgets and receives the previous findings explicitly.
+
+\paragraph{Correctness safeguards.} Three layers check the text before the person sees it: numbers are
+only copied from tools, the validator checks rules and values, and the reviewer checks wording. Their
+measured error rates are part of this chapter, including the validator's false positives and the
+reviewer's wrong objections (Section~\ref{section:agentResults}).
+
+\paragraph{Scope and safety.} The reports describe what changed in the input data, not why, and give no
+medical advice (rules R9 and Q4). Each report states that drift in the inputs does not show that a model
+became less accurate.
+
+\paragraph{Privacy and security.} The original experiments used synthetic data. The dashboard
+also accepts deidentified profiles. Gemini receives summaries and tool outputs, including
+labels and potentially rare categories. An aggregate can still disclose sensitive information.
+Use only authorised inputs, remove identifiers and inspect category labels before upload.
+The key belongs in a local file excluded from version control and distribution.
+
+\paragraph{Cost and environment.} The original agent experiments and smoke test used
+185 LLM calls, 756{,}207 input and 41{,}720 output tokens, at zero monetary cost on the free tier and
+without any rate-limit error. This excludes later web calls.
+
+%---------------------------------------------------------------------
+\section{Discussion and limitations}
+\label{section:s6discussion}
+
+\paragraph{What the agents add.} The agents add value where the rules alone cannot finish the job:
+localising a dependency shift needs extra, targeted computation (refitting the classifier without a
+feature), and the agents choose and run it. Where the rules are complete (marginal shifts) they add
+readable text but no accuracy over the deterministic baseline. The quality of the final text comes mostly
+from the deterministic validator as external feedback, not from the second LLM.
+
+\paragraph{Limitations.} (1) \emph{Validator false positives.} Of the 5 number issues (V9) left at the end
+of the 62 agent runs, 4 are wrong: two $p$-values written in scientific notation (\texttt{1.89e-56} is
+read as 1.89), one abbreviation of a feature name (``BMI 30+''), and one set of category shares quoted
+from \texttt{compare\_\allowbreak distribution}, which the list of allowed values omits; the fifth is a
+real error, relative changes computed by the agent. (2) \emph{Reviewer reliability:} with a small model the
+reviewer raised more unjustified (6) than justified (4) objections. (3) \emph{Verdict rule:} R5 raises an alarm when any of four detectors
+fires, which E1 shows gives a 15\% false-alarm rate; the two null scenarios of the evaluation happen not
+to show it. (4) \emph{Ground truth for dependency shifts} is a broken relation, not a single feature, so the
+precision of 0.50 understates the agents. (5) \emph{Scale of the evaluation:} 20 scenarios, one seed each,
+one model; the conclusions on the agents are indicative, and LLM outputs may change with model versions
+even at temperature 0. (6) \emph{A gap in V7:} a claim about prevalence is accepted when the feature's
+$p^{\mathrm{Holm}}$ comes from its missingness test; the reviewer caught one such case, the validator none.
+
+\paragraph{Next steps.} Parse scientific notation and add \texttt{compare\_\allowbreak distribution} values in V9;
+require the missing-rate statistic in V7 when the missingness test drives a feature's $p^{\mathrm{Holm}}$;
+evaluate the optional Bonferroni rule prospectively as the primary decision rule; restrict
+reviewer issue codes to Q1--Q5 in its output schema; run an ablation with the validator loop but no LLM
+reviewer, and repeat the evaluation with several seeds and a larger model.
+
+\input{application}
+\input{conclusions}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

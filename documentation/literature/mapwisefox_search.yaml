@@ -1,0 +1,40 @@
+# MapwiseFox search configuration for the related-work survey (Temporal Drift Analyzer).
+# Translates one query into the syntax of six bibliographic databases; ConsoleBackend
+# prints the vendor queries without API keys. Swap in ScopusBackend etc. (with keys in .env)
+# to retrieve records, then run `deduplicate` and the study-selection screen.
+#
+#   uv run search --config documentation/literature/mapwisefox_search.yaml
+#
+# Inclusion: primary study or survey on detecting, measuring or explaining dataset/data
+# drift; or on synthetic EHR generation used for evaluation. Exclusion: drift *adaptation*
+# only (no detection/measurement), streaming concept-drift detectors that need labels,
+# non-English, no full text.
+query: |
+  (
+    (
+      ("dataset shift" | "data drift" | "distribution shift" | "covariate shift" | "temporal shift" | "concept drift")
+        &
+      ("detect*" | "monitor*" | "two-sample" | "explain*" | "measur*")
+    ) in title,abstract
+  ) & (
+    ("health*" | "clinical" | "electronic health record*" | "EHR" | "medical" | "tabular" | "synthetic data") in title,abstract,keywords
+  ) & (
+    [->filter: "english" in language & ("article" | "conference") in evidence_type & published between "2012" and "2026"]
+  )
+
+backends:
+  - name: ACM
+    adapter: AcmDSLAdapter
+    backend: ConsoleBackend
+  - name: IEEE Xplore
+    adapter: XploreDSLAdapter
+    backend: ConsoleBackend
+  - name: Scopus
+    adapter: ScopusDSLAdapter
+    backend: ConsoleBackend
+  - name: Springer
+    adapter: SpringerDSLAdapter
+    backend: ConsoleBackend
+  - name: Web of Science
+    adapter: WebOfScienceDSLAdapter
+    backend: ConsoleBackend

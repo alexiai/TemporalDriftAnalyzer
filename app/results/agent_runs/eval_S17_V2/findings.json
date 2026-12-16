@@ -1,0 +1,28 @@
+{
+ "verdict": "drift",
+ "drift_type": "dependency",
+ "drivers": [
+  {
+   "rank": 1,
+   "feature": "age_years",
+   "domain": "demographics",
+   "evidence": "c2st_without_feature",
+   "claim": null,
+   "auc_drop": 0.2934,
+   "explanation": "Age (years) is the primary driver of the observed dependency drift, with an AUC drop of 0.2934 when removed from the classifier."
+  },
+  {
+   "rank": 2,
+   "feature": "insurance",
+   "domain": "demographics",
+   "evidence": "c2st_without_feature",
+   "claim": null,
+   "auc_drop": 0.0371,
+   "explanation": "Insurance type contributes to the dependency drift, with an AUC drop of 0.0371 when removed from the classifier."
+  }
+ ],
+ "subgroup_notes": [
+  "Significant drift was detected within specific age bands (0-17, 18-44, 45-64), particularly involving insurance type and n_active_conditions. No drift was detected when segmenting by gender."
+ ],
+ "summary": "The analysis indicates dependency drift between the reference and current batches. While no individual features showed univariate drift (n_drifted_holm = 0), the classifier performance (HGB AUC 0.7744) indicates significant multivariate differences. The primary drivers of this drift are age_years and insurance type. Subgroup analysis reveals that these differences are concentrated within specific age bands, suggesting that the relationship between these variables and the batch identity has shifted."
+}

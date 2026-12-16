@@ -1,0 +1,6 @@
+.env*
+**/__pycache__
+**/*.jsonl
+data/raw
+tests
+scripts

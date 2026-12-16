@@ -1,0 +1,371 @@
+\chapter{Application development and final evaluation}
+\label{ch:app}
+
+\section{From a batch comparison to a decision}
+A hospital analytics team may need to decide whether to investigate a new extract before
+using it to evaluate a model. A synthetic data supplier may instead ask which features of a
+generator deserve attention. Both users need the original measurements behind the alarm.
+The dashboard therefore keeps the two cohorts, direction of change and underlying tests
+visible independently of the generated interpretation.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,
+ box/.style={draw=black!50, rounded corners=3pt,align=center,minimum height=11mm,text width=42mm,fill=black!4},
+ arr/.style={-{Stealth[length=2mm]},thick,black!65}]
+\node[box] (ui) at (0,0) {Browser\\JavaScript and ECharts};
+\node[box] (api) at (5.5,0) {Local server\\Flask and Waitress};
+\node[box] (data) at (11,0) {Synthea, MIMIC-IV Demo\\or two authorised CSVs};
+\node[box] (human) at (0,-2.25) {Human review\\decision and exports};
+\node[box,fill=blue!7] (graph) at (5.5,-2.25) {LangGraph\\agents and revision router};
+\node[box] (stats) at (11,-2.25) {Python analyzer\\tests, C2ST and ranking};
+\node[box,fill=orange!12] (gem) at (5.5,-4.25) {External Gemini API\\analysis and review};
+\draw[arr,<->] (ui)--(api);
+\draw[arr] (data)--(api);
+\draw[arr,<->] (api)--(graph);
+\draw[arr,<->] (graph)--(stats);
+\draw[arr,<->] (graph)--(human);
+\draw[arr,<->] (human)--(ui);
+\draw[arr] (data)--(stats);
+\draw[arr,<->] (graph)--node[right,font=\footnotesize]{summaries and tool outputs} (gem);
+\end{tikzpicture}
+\captionof{figure}[System boundaries and external model access]{Application boundaries. Review actions pass through the local API.
+The external model receives aggregate evidence. The Python process holds the profiles.}
+\end{center}
+
+\paragraph{One comparison, five views.}
+\emph{New analysis} prepares the two cohorts. \emph{Overview} shows the verdict, feature
+coverage, flags and elapsed time. Selecting a domain opens \emph{Features}, where a ranked
+row leads to distributions, missingness and adjusted tests. \emph{Validation} creates a
+controlled experiment with known targets. \emph{Report} starts the two-agent workflow and
+records the human decision. Revisiting a completed report in the same tab reuses the result.
+
+\clearpage
+\section{Reading the evidence in the dashboard}
+\begin{center}
+\includegraphics[width=.94\linewidth]{figures/s7_overview.png}
+\captionof{figure}[Overview of the pandemic comparison]{Pandemic onset. The denominator of 45/63 is the number of tested
+features. Coverage is 63/63. The displayed time belongs to the saved comparison.}
+\end{center}
+
+\noindent\begin{minipage}[c]{.48\linewidth}
+\includegraphics[width=\linewidth]{figures/s7_feature.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.475\linewidth}
+\captionof{figure}[Feature-level evidence for COVID-19]{Opening the leading diagnosis reveals the two frequencies and the
+tests behind its rank. The COVID-19 indicator rises from zero to 90.3\% in the synthetic
+pandemic window.}
+
+\medskip
+A large marginal shift need not uniquely identify the new cohort. Other features can
+encode similar information. We test this by removing the indicator and fitting the
+classifier again in Section~\ref{sec:routeraudit}. That comparison answers a different
+question from permuting the indicator in a fixed model.
+\end{minipage}
+
+\clearpage
+\section{Deployment and reproducibility}
+The evaluated deployment is local. A browser connects to Waitress on
+\url{http://127.0.0.1:8051/}. Flask exposes batch comparisons and an asynchronous review API.
+The server returns a temporary handle when the review starts. The browser polls for completion.
+A LangGraph checkpoint preserves the state while the reviewer decides. The decision must refer
+to the waiting version. A stale submission cannot advance it twice.
+
+\paragraph{Reproducing the demonstration.}
+From the project root, create a Python environment, install \texttt{app/requirements.txt}
+and configure \texttt{GOOGLE\_API\_KEY} in the private \texttt{app/.env} file using the
+blank example. Start \texttt{python app/dashboard.py}, or use \texttt{Start.cmd} on Windows.
+The full web review requires internet access, an available Gemini model and API quota.
+The supplied all-interface Docker configuration disables the local-only agent endpoints.
+This demonstration does not establish a publicly accessible or production deployment.
+
+\paragraph{Data handling.} The upload form requires matching schemas, one row per patient and at least 30 patients
+per cohort after separating shared IDs. It cannot verify that codes have the same meaning.
+For built-in cohorts and injected experiments, opening Report initiates the external
+analysis. An uploaded pair requires explicit authorisation before this step. The server
+recreates the comparison from the submitted inputs. The temporary review session can
+retain those inputs in memory for 30 minutes after a completed stage. Refreshing the
+browser loses access to the tab's history. Save the evidence before leaving.
+
+\begin{center}
+\includegraphics[width=.86\linewidth]{figures/s7_validation.png}
+\captionof{figure}[A controlled mixed injection]{A reproducible demonstration in Validation. Mixed shift, level 3,
+1,000 profiles per batch and seed 7. The three targets were all detected with no extra flags.
+This is one trial. Table~\ref{tab:e1pr} provides the pooled evaluation.}
+\end{center}
+\paragraph{Exports.} The feature CSV preserves individual measurements. Evidence JSON retains
+the active statistics and available decision history. A final decision enables the agent's
+Markdown report, including rejected decisions. Only an approved report enables the PDF
+export in the interface. A screenshot alone cannot reproduce a run.
+
+\clearpage
+\section{A separate case study on deidentified admissions}
+\label{sec:demo}
+The MIMIC-IV Clinical Database Demo v2.2 contains records for 100 deidentified patients
+\cite{mimicdemo,physionet2000}. The derived tables retain the source attribution and Open
+Database License notice in \path{app/data/processed/mimic/README.md}. The script
+\texttt{build\_mimic.py} selects the first recorded admission for each patient. Identifiers
+and dates are removed after linkage. The two disjoint cohorts use anchor year groups
+2011--2013 ($n=43$) and 2014--2016 ($n=57$). Dates are shifted per person.
+These groups do not specify the admission year.
+
+\paragraph{Profiles.} The nine features are anchor age, gender, insurance, admission type,
+emergency department registration, admission length in days, procedure row count,
+prescription row count and number of distinct recorded drug names. Absent linked rows
+count as zero recorded events. A zero does not establish that no care was provided.
+
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Admission type & Reference ($n=43$) & Current ($n=57$)\\
+\midrule
+Urgent & 2 (4.7\%) & 21 (36.8\%)\\
+EW emergency & 21 (48.8\%) & 22 (38.6\%)\\
+Elective & 6 (14.0\%) & 1 (1.8\%)\\
+Other five categories combined & 14 (32.6\%) & 13 (22.8\%)\\
+\bottomrule
+\end{tabular}
+\captionof{table}[Admission type counts by anchor group]{Selected admission categories. Only the display pools the last five
+categories. The test compares the full distribution across eight categories.}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabular}{lrrcc}
+\toprule
+Detector & Held-out AUC & $p$ & $\alpha=.05$ & $\alpha=.0125$\\
+\midrule
+Admission type (Holm) & --- & .0154 & Signal & Clear\\
+Logistic regression & .6092 & .0973 & Clear & Clear\\
+Decision tree & .4581 & .7280 & Clear & Clear\\
+Gradient boosting & .4975 & .5160 & Clear & Clear\\
+\bottomrule
+\end{tabular}
+\captionof{table}[MIMIC-IV Demo sensitivity analysis]{The only Holm flag and all three classifier tests. The remaining eight
+features pass neither threshold. Changing the decision threshold leaves the observations intact.}
+\end{center}
+
+\paragraph{Interpretation.} The admission-type signal (PSI 2.3894) warrants a check of
+coding conventions. Several categories have very low counts. The asymptotic chi-square
+approximation may be unreliable in such a sparse table. A prespecified permutation test
+would be a useful check. The stricter result does not establish equivalence. There is no
+known injection here, so neither precision nor recall can be inferred. Comparing the
+fraction flagged here with Synthea would confound schema, population, sample size and time.
+
+\clearpage
+\section{Human direction of a report revision}
+The application separates the statistical verdict from the decision to accept the report.
+The reviewer can approve a checked report, reject and close it, or request one investigation.
+A button and a validated target define the request. The router runs the selected operation
+before asking the analysis agent for a new summary.
+
+\begin{center}
+\includegraphics[width=.91\linewidth]{figures/s7_review.png}
+\captionof{figure}[The revision form]{The human selects a plain-language revision. The preview states that
+the significance threshold will stay at 0.05. The name Demo identifies a scripted test.}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,arr/.style={-{Stealth[length=1.6mm]},black!65},
+ box/.style={draw=black!50,rounded corners=3pt,align=center,fill=blue!5,text width=30mm,minimum height=12mm}]
+\node[box] (r) at (0,0) {Validate request\\and target};
+\node[box] (v) at (11.4,0) {New evidence\\and prior report};
+\foreach \i/\desc in {2/{Significance: repeat at .0125 or .01},1/{Feature: detail and distribution},0/{Dependency: refit without feature},-1/{Subgroup: test eligible groups},-2/{Interpretation: retain statistics}}{
+\node[box,text width=62mm,minimum height=7mm,fill=black!3] (t\i) at (5.7,\i) {\desc};
+\draw[arr] (r.east)--(t\i.west);
+\draw[arr] (t\i.east)--(v.west);
+}
+\end{tikzpicture}
+\captionof{figure}[Routing a structured revision]{Exactly one route is selected. Only the first changes the detector
+threshold. All five feed the analysis, validation and review loop of Figure~\ref{fig:agentGraph}.}
+\end{center}
+
+The new round starts with a fresh message history and tool caches. The original findings
+remain available as prior evidence. Check V12 flags an absent or unchanged summary.
+Reviewer instruction Q5 asks whether the revision actually addresses the request.
+A different string passes the first check without necessarily satisfying the second.
+If automatic objections remain, approval is unavailable. The person can still close the
+case. The version numbers v1 and v2 here are distinct from the experimental variants V0--V2.
+
+\clearpage
+\section{Evaluation of targeted investigations}
+\label{sec:routeraudit}
+We fixed the inputs and seed 7 and tested each route against an observable outcome.
+H1--H6 below are local component runs. They call the router directly without sending
+MIMIC data to a provider. H7 is a browser run with the live Gemini service. The H labels
+in this table denote review cases, separate from the hypotheses of Chapter~\ref{chapter:s6}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lp{.29\linewidth}p{.46\linewidth}r@{}}
+\toprule
+ID & Request & Observed result & Time (s)\\
+\midrule
+H1 & Demo, Bonferroni & Holm flags fell from 1/9 to 0/9. & 0.138\\
+H2 & Pandemic, Bonferroni & All 45/63 flags remained. & 11.573\\
+H3 & Control, inspect age & Median age was 42.01 vs.\ 41.68 years. & 0.0014\\
+H4 & Pandemic, omit COVID-19 & AUC went from .9708 to .9699. & 0.448\\
+H5 & Pandemic, age bands & Four eligible groups, 30 to 40 flags. & 0.492\\
+H6 & Demo, age bands & All four groups below minimum size. & 0.0018\\
+H7 & Control, simplify text & Revised summary, same no-drift verdict. & See below\\
+\bottomrule
+\end{tabular}
+\captionof{table}[Targeted review cases H1--H7]{One execution per case. H1--H6 time only the requested operation on
+an initialised session. H7 includes a model interaction and is timed in a separate repeat.}
+\end{center}
+
+\paragraph{How to read the results.} All six component requests reached the intended
+operation. The seven underlying evidence calls returned results, counting two for H3.
+H6 is an intentional refusal to infer a subgroup difference. The small AUC loss in H4
+is consistent with redundant features. The original experiment recorded a loss of .0005
+and this rerun .0009. Both are well below .02. We keep the original and the rerun separate.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrc}
+\toprule
+Age & Pandemic R/C & Holm flags & Demo R/C & Demo status\\
+\midrule
+0--17 & 550 / 1,384 & 30 & 0 / 0 & Insufficient\\
+18--44 & 783 / 2,432 & 37 & 7 / 7 & Insufficient\\
+45--64 & 722 / 1,931 & 40 & 17 / 25 & Insufficient\\
+65+ & 451 / 1,227 & 39 & 19 / 25 & Insufficient\\
+\bottomrule
+\end{tabular}
+\captionof{table}[Age-band eligibility and flags]{H5 and H6. Each group needs at least 200 profiles in each batch.
+Holm correction is applied within groups. Differences in flag counts can reflect power
+and are not tests of differences between groups.}
+\end{center}
+
+
+\clearpage
+\subsection{H7: a simpler explanation can still overstate the evidence}
+We opened the control comparison in a local browser, requested a plain-language
+rewrite and recorded the screens below. The automated test used a demonstration
+name. Neither version received a participant rating.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{figures/s7_report.png}\\[4pt]
+\includegraphics[width=.94\linewidth]{figures/s7_revised.png}\\[4pt]
+\includegraphics[width=.94\linewidth]{figures/s7_history.png}
+\captionof{figure}[Gemini summaries and review history]{Live Gemini interaction on synthetic data. Original and revised summaries
+and the recorded request. The reviewer agent accepted both. The second human decision
+is still pending.}
+\end{center}
+
+\paragraph{Qualitative check.}
+The revision removes specialist terms and preserves the 0/63 result. Its assertion of
+stability is stronger than the tests support. We would prefer: \emph{We did not detect a
+change in these samples. Smaller changes may have gone undetected.} This case meets the
+routing and wording checks but exposes a remaining problem with uncertainty. Automated
+approval is not evidence that readers understood the report.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Repeat & Seconds & Model calls & Agent tools & Input tokens & Output tokens\\
+\midrule
+Initial report & 30.57 & 3 & 3 & 9,253 & 198\\
+Plain-language revision & 12.16 & 2 & 0 & 5,786 & 129\\
+\bottomrule
+\end{tabular}
+\captionof{table}[Time and token use for H7]{Separate instrumented H7 repeat, from graph invocation to the next
+human checkpoint. Times include API waits and exclude user deliberation. One repeat
+does not estimate typical latency or the cost of the other routes.}
+\end{center}
+
+\clearpage
+\section{Computational complexity and sustainability}
+\label{sec:resources}
+\paragraph{Measurement protocol.}
+We launched a fresh Python 3.10.11 process per comparison on Windows (AMD family 25,
+16 logical processors, 31.3 GiB usable RAM). OpenMP, MKL and OpenBLAS thread counts
+were set to one. The analyzer timer excludes reading the source files, browser rendering
+and agent calls. Peak working set comes from Windows process counters immediately after
+the initial analysis. It includes the interpreter, libraries and inputs. It excludes
+remote computation and later revision work.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Comparison & Tests & Logistic & Tree & Boosting & Total (s) & Peak (MiB)\\
+\midrule
+MIMIC-IV Demo & .016 & .011 & .009 & .099 & .140 & 163.5\\
+Seasonal control & .110 & .056 & .052 & 8.384 & 8.616 & 185.7\\
+Pandemic onset & .133 & .080 & .070 & 10.584 & 10.884 & 195.5\\
+\bottomrule
+\end{tabular}
+\captionof{table}[Analyzer time and process memory]{Local rerun with seed 7. Stage times are seconds. Classifier times
+include preprocessing, fitting and evaluation. Boosting also includes permutation
+importance. Total includes schema checks and ranking.}
+\end{center}
+
+\paragraph{Where time goes.}
+For $n$ rows and $d$ features, dense input storage scales as $O(nd)$, before encoding.
+Sorting each numeric column for an empirical distribution comparison costs up to
+$O(d n\log n)$ with ordinary comparison sorting. Sorting $m$ test results for Holm
+costs $O(m\log m)$. Classifier costs depend on the encoded dimension and tree settings.
+With three repeats, permutation importance on 63 features requires 189 perturbed
+scoring passes plus the baseline. This helps explain why the boosting stage consumes
+over 97\% of the two synthetic timings. These are three workloads with different schemas
+and sample sizes, not an isolated scaling experiment.
+
+\paragraph{Implications.}
+On the pandemic comparison the single-feature refit took 0.448\,s compared with
+11.573\,s for a full threshold run. They answer different questions. For a future
+threshold-only check we could reuse unrounded test statistics and classifier scores if
+the cohorts, preprocessing, seed and method are identical. We would first verify that
+all threshold-dependent flags and ranks match a full run. Reusing an existing report
+and limiting revisions already reduce unnecessary API calls. Token counts and elapsed
+time are resource indicators. We did not measure electricity, hosted-model hardware,
+carbon emissions or the monetary cost of the final calls.
+
+\paragraph{Replication.}
+From \texttt{app/}, run \texttt{python scripts/final\_evaluation.py} for the local
+audit. The optional \texttt{python scripts/revision\_trace.py} consumes Gemini quota
+on synthetic data. The corresponding records are \texttt{final\_evaluation.json} and
+\texttt{final\_revision.json} in \texttt{results/}. The original S6 timings remain
+separate because environments and execution paths differ.
+\clearpage
+\section{Reader evaluation protocol}
+\label{sec:reader}
+\textbf{Status: proposed study.} No participant scores or approval percentages are
+reported. Scripted decisions verify software behaviour. They cannot establish how well
+people understand the evidence.
+
+\paragraph{Tasks and scoring.} Ask consenting readers to work individually with the same
+saved examples. Use anonymous codes. Alternate the order of the original and revised
+summaries between readers. Record prior familiarity with drift analysis. Start the task
+timer once the page has loaded, stop at the first correct identification and record an
+unfinished task separately. Keep the answer key below with the evaluator.
+\begin{enumerate}
+\item On the pandemic comparison, identify the leading diagnosis and direction of change.
+Score correct for COVID-19 increasing from zero to about 90\%.
+\item On the admissions comparison, explain the change after Bonferroni. Score correct
+if the reader identifies a lower threshold and unchanged observations.
+\item On the seasonal comparison, state whether the result proves stability or predictive
+accuracy. Score correct if the answer rules out both inferences.
+\item Choose an investigation for a wording problem. Score correct if the reader selects
+interpretation revision and keeps the threshold unchanged.
+\end{enumerate}
+
+\paragraph{Reader ratings.} Use 1 for strongly disagree, 3 for neutral and 5 for strongly
+agree. Record unanswered items as missing. The separate recording sheet is supplied
+with the report sources.
+\begin{enumerate}
+\item I could identify the overall verdict.
+\item I could locate the leading feature.
+\item I understood the agent's explanation.
+\item I could explain the difference between the two cohorts.
+\item I could challenge the report using the available actions.
+\item I could identify what changed after revision.
+\end{enumerate}
+
+\paragraph{Planned analysis.} Report participant count, task completion and correct
+answers per task, median time among successful attempts and the number of failures.
+Summarise each rating by median and interquartile range. Tabulate approval, revision
+and closure separately with their denominators. Compare comprehension with confidence:
+a high rating despite an incorrect inference warrants a closer look at the explanation.
+

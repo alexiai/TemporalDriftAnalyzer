@@ -1,0 +1,26 @@
+[
+  {
+    "version": 1,
+    "seconds": 30.570129800005816,
+    "verdict": "no_drift",
+    "summary": "The analysis of the current batch compared to the reference batch shows no evidence of data drift. All statistical tests, including univariate drift detection and two-sample classification tests, indicate that the distributions remain stable.",
+    "status": "approved_by_reviewer",
+    "issues": [],
+    "llm_calls": 3,
+    "tokens_in": 9253,
+    "tokens_out": 198,
+    "tool_calls_used": 3
+  },
+  {
+    "version": 2,
+    "seconds": 12.163856300001498,
+    "verdict": "no_drift",
+    "summary": "The data used to monitor patient profiles remains stable. We compared the current batch of patient information to our reference data and found no significant changes. All statistical checks confirm that the information is consistent.",
+    "status": "approved_by_reviewer",
+    "issues": [],
+    "llm_calls": 2,
+    "tokens_in": 5786,
+    "tokens_out": 129,
+    "tool_calls_used": 0
+  }
+]

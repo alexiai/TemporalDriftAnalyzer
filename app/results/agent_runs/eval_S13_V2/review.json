@@ -1,0 +1,16 @@
+{
+ "status": "failed_review",
+ "review_round": 2,
+ "issues": [
+  {
+   "code": "missing_driver",
+   "driver_rank": null,
+   "message": "The analysis failed to include the top 3 drivers as required by the core summary, which identifies 3 drifted features (n_encounters, dx_162864005, and n_active_medications or others depending on the threshold). Please include the third driver."
+  },
+  {
+   "code": "inconsistent_subgroup_notes",
+   "driver_rank": null,
+   "message": "The subgroup notes state that drift in chronic kidney disease was observed in the 0-17 age group, but the findings do not list this feature as a driver, creating an inconsistency."
+  }
+ ]
+}

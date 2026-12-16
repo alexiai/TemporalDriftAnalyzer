@@ -1,0 +1,4 @@
+window,patients,age_mean,female_pct,encounters_mean,with_inpatient_pct,with_emergency_pct,inpatient_days_mean,claim_cost_median,active_conditions_mean,active_meds_mean,medicare_pct,no_insurance_pct,missing_cells_pct
+W1 Jun-Aug 2019,4368,41.3,59.25,2.0,3.48,8.45,0.08,129.16,3.75,1.87,16.39,20.08,0.02
+W2 Sep-Nov 2019,4390,40.85,59.57,1.99,2.82,7.74,0.05,129.16,3.67,1.87,16.45,21.09,0.01
+W3 Mar-May 2020,8862,41.38,53.48,2.08,19.56,3.72,2.75,258.32,9.72,2.24,16.18,19.44,0.0

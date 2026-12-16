@@ -1,0 +1,87 @@
+\chapter{Conclusions and future work}
+\label{ch:final}
+\section{What the analyzer can establish}
+The seasonal comparison raised no alarm. At pandemic onset, 45 of 63 features shifted
+and the leading diagnosis rose from zero to 90.3\%. In the injection study, univariate
+tests located marginal changes precisely but missed many weak ones. The classifier
+tests added evidence about joint changes that marginal distributions could miss.
+A combined alarm increased sensitivity at the price of 30 false alarms in 200 null runs.
+Dividing the threshold across four detectors reduced this to six, with power falling
+from .810 to .744. The choice should reflect the cost of a missed shift relative to
+the cost of investigating an alert.
+
+\begin{center}
+\small
+\begin{tabular}{@{}L{.27\linewidth}L{.66\linewidth}@{}}
+\toprule
+Challenge KPI & Evidence and scope\\
+\midrule
+Precision and recall & Holm feature localisation in E1, pooled marginal shifts:
+precision .973, recall .579, F1 .726. The classifier verdict is a batch decision.\\[4pt]
+Feature coverage & 63/63 Synthea and 9/9 Demo profile columns tested. These percentages
+describe the constructed schemas, not every field of the source records.\\[4pt]
+Time to identify drivers & Ranking took 0.14--10.88 seconds including analysis
+(Section~\ref{sec:resources}). The initial H7 report took 30.57 seconds including
+analysis. Human search time remains unmeasured.\\[4pt]
+Interpretability & Two original Synthea reports received team approval
+(Table~\ref{tab:agentReal}). H7 illustrates a wording risk after revision. No
+independent reader scores were collected.\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Final evidence for the four Challenge 5 indicators.}
+\end{center}
+
+\paragraph{Delivery against the MVP.}
+The application accepts two cohorts, displays drift metrics, groups signals by domain,
+ranks drivers, exports reports and validates against injected changes. The value of the
+human step is clearest in the admissions example: a reviewer can challenge the decision
+rule without discarding the observed difference. The system cannot determine from
+inputs alone whether a deployed predictor is less accurate.
+
+\clearpage
+\section{SWOT analysis}
+\begin{center}
+\begin{tabular}{@{}L{.465\linewidth}L{.465\linewidth}@{}}
+\toprule
+\textbf{Strengths (internal)} & \textbf{Weaknesses (internal)}\\
+\midrule
+The combined pipeline exposes marginal and joint changes. Ranked drivers link to
+measured values. Five revision routes turn a challenge into an inspectable operation.
+The controlled experiment makes missed shifts and false alarms observable. &
+The default alarm rule produced 15\% false alarms in E1. Rule checks can misread
+scientific notation. A second language model can accept overconfident wording.
+A report requires Gemini and only one human revision is available.\\[10pt]
+\midrule
+\textbf{Opportunities (external)} & \textbf{Threats (external)}\\
+\midrule
+Synthetic data suppliers could compare generator releases against a fixed target.
+Independent sites could test whether the same drivers recur. Monitoring teams could
+link alerts to subsequent evaluations on labelled outcomes. &
+Coding changes can resemble population changes. Rare categories may expose sensitive
+information. Provider outages, quota changes and model updates can delay a report or
+alter its wording. Users may mistake detection for a diagnosis of model failure.\\
+\bottomrule
+\end{tabular}
+\captionof{table}{SWOT for a research team considering use of the prototype.}
+\end{center}
+
+\paragraph{Operational response.} Before enabling routine alerts, agree on a threshold
+and an escalation policy using historical control periods. Preserve both outcomes of a
+sensitivity check. Investigate mapping changes with the data owner before attributing
+a signal to a population. Restrict data sent externally, use authenticated reviewers
+and store decisions under a documented retention policy. During an outage, retain the
+statistical evidence and postpone report approval.
+
+\section{Limits and priorities}
+First, evaluate the detector prospectively on larger disjoint cohorts at multiple sites,
+including a sparse-category sensitivity analysis. Then link alerts to model performance
+where labelled outcomes exist. Independently repeat the agent comparison with several
+seeds, with and without the reviewer, and test whether a check for equivalence claims
+reduces the wording problem in H7. A larger vocabulary and additional sites also provide
+a useful test of time and memory scaling.
+
+The current scope is retrospective analysis of supplied batches. A public service
+would require access controls, protected sessions and a decision about where model
+inference is permitted. The immediate research priority is to measure how reliably
+readers distinguish a change in the inputs from a loss of predictive accuracy.
+

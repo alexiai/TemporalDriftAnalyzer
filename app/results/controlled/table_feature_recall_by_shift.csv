@@ -1,0 +1,7 @@
+shift,Univariate + Holm,Univariate + BH,PSI > 0.1 rule,C2ST-GB permutation importance
+category_mix,0.425,0.438,0.208,0.371
+count_increase,0.592,0.608,0.5,0.75
+missingness,0.75,0.775,0.742,0.467
+mixed,0.564,0.597,0.456,0.444
+prevalence,0.429,0.433,0.133,0.371
+scale,0.721,0.721,0.721,0.688

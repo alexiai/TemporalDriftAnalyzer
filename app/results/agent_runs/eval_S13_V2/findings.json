@@ -1,0 +1,44 @@
+{
+ "verdict": "drift",
+ "drift_type": "marginal",
+ "drivers": [
+  {
+   "rank": 1,
+   "feature": "n_encounters",
+   "domain": "utilization",
+   "evidence": "both",
+   "claim": {
+    "feature": "n_encounters",
+    "statistic": "mean",
+    "category": "utilization",
+    "ref_value": 2.011,
+    "cur_value": 2.989,
+    "psi": 0.7167,
+    "p_holm": 1.61e-70
+   },
+   "auc_drop": 0.2463,
+   "explanation": "The mean number of encounters increased from 2.011 to 2.989. This feature is the primary driver of the observed drift, with an AUC drop of 0.2463 when excluded from the two-sample test."
+  },
+  {
+   "rank": 2,
+   "feature": "dx_162864005",
+   "domain": "diagnoses",
+   "evidence": "univariate",
+   "claim": {
+    "feature": "dx_162864005",
+    "statistic": "prevalence",
+    "category": "diagnoses",
+    "ref_value": 0.366,
+    "cur_value": 0.3937,
+    "psi": 0.3158,
+    "p_holm": 5.12e-11
+   },
+   "auc_drop": null,
+   "explanation": "The prevalence of Body mass index 30+ - obesity (finding) increased from 36.6% to 39.4%."
+  }
+ ],
+ "subgroup_notes": [
+  "Drift in n_encounters and dx_162864005 is consistent across all age bands and genders. Additional drift in chronic kidney disease was observed in the 0-17 age group."
+ ],
+ "summary": "The analysis indicates significant data drift between the reference and current batches. The primary driver is a substantial increase in the mean number of encounters. Obesity prevalence also increased. The drift is pervasive across demographic subgroups. The overall model performance in distinguishing between batches is high (AUC 0.81)."
+}

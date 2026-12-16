@@ -1,0 +1,979 @@
+{
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "system": "Windows",
+  "logical": 16,
+  "python": "3.10.11",
+  "runs": [
+    {
+      "key": "mimic",
+      "summary": {
+        "n_ref": 43,
+        "n_cur": 57,
+        "n_features": 9,
+        "alpha": 0.05,
+        "n_drifted_holm": 1,
+        "n_drifted_bh": 1,
+        "c2st": {
+          "logreg": {
+            "auc": 0.6092,
+            "p_value": 0.0973
+          },
+          "tree": {
+            "auc": 0.4581,
+            "p_value": 0.728
+          },
+          "hgb": {
+            "auc": 0.4975,
+            "p_value": 0.516
+          }
+        },
+        "top_ranked": [
+          {
+            "rank": 1,
+            "feature": "admission_type",
+            "name": "Admission type",
+            "domain": "utilization",
+            "kind": "categorical",
+            "drift_holm": true,
+            "p_holm": 0.0154,
+            "psi": 2.3894,
+            "summary_kind": "share of 'URGENT'",
+            "ref_value": 0.0465,
+            "cur_value": 0.3684,
+            "importance": 0.0
+          },
+          {
+            "rank": 2,
+            "feature": "prescription_rows",
+            "name": "Prescription records",
+            "domain": "medications",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 1.3726,
+            "summary_kind": "mean",
+            "ref_value": 75.907,
+            "cur_value": 83.7368,
+            "importance": 0.1095
+          },
+          {
+            "rank": 3,
+            "feature": "n_procedures",
+            "name": "Coded procedures",
+            "domain": "utilization",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.7879,
+            "summary_kind": "mean",
+            "ref_value": 3.3256,
+            "cur_value": 3.8947,
+            "importance": -0.0766
+          },
+          {
+            "rank": 4,
+            "feature": "drug_names",
+            "name": "Distinct drug names",
+            "domain": "medications",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.6667,
+            "summary_kind": "mean",
+            "ref_value": 34.9302,
+            "cur_value": 36.7895,
+            "importance": 0.0047
+          },
+          {
+            "rank": 5,
+            "feature": "age_years",
+            "name": "Anchor age (years)",
+            "domain": "demographics",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.6101,
+            "summary_kind": "mean",
+            "ref_value": 60.6744,
+            "cur_value": 62.5614,
+            "importance": 0.0088
+          },
+          {
+            "rank": 6,
+            "feature": "inpatient_days",
+            "name": "Admission length (days)",
+            "domain": "length_of_stay",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.3473,
+            "summary_kind": "mean",
+            "ref_value": 8.0044,
+            "cur_value": 8.0772,
+            "importance": -0.0345
+          },
+          {
+            "rank": 7,
+            "feature": "insurance",
+            "name": "Insurance",
+            "domain": "cost",
+            "kind": "categorical",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0535,
+            "summary_kind": "share of 'Medicaid'",
+            "ref_value": 0.0465,
+            "cur_value": 0.1053,
+            "importance": 0.0
+          },
+          {
+            "rank": 8,
+            "feature": "n_emergency",
+            "name": "ED registration (0/1)",
+            "domain": "utilization",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0041,
+            "summary_kind": "mean",
+            "ref_value": 0.5581,
+            "cur_value": 0.5263,
+            "importance": 0.0011
+          },
+          {
+            "rank": 9,
+            "feature": "gender",
+            "name": "Gender",
+            "domain": "demographics",
+            "kind": "categorical",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0016,
+            "summary_kind": "share of 'M'",
+            "ref_value": 0.5814,
+            "cur_value": 0.5614,
+            "importance": 0.0
+          }
+        ],
+        "top_importance": [
+          {
+            "feature": "prescription_rows",
+            "name": "Prescription records",
+            "importance": 0.1095
+          },
+          {
+            "feature": "age_years",
+            "name": "Anchor age (years)",
+            "importance": 0.0088
+          },
+          {
+            "feature": "drug_names",
+            "name": "Distinct drug names",
+            "importance": 0.0047
+          },
+          {
+            "feature": "n_emergency",
+            "name": "ED registration (0/1)",
+            "importance": 0.0011
+          },
+          {
+            "feature": "admission_type",
+            "name": "Admission type",
+            "importance": 0.0
+          }
+        ],
+        "schema_issues": {
+          "only_in_reference": [],
+          "only_in_current": [],
+          "type_mismatch": []
+        }
+      },
+      "times": {
+        "schema": 0.0013397000002441928,
+        "univariate": 0.01633159999619238,
+        "c2st_logreg": 0.011172500002430752,
+        "c2st_tree": 0.009365599995362572,
+        "c2st_hgb": 0.0993499000032898,
+        "total": 0.14012969999748748
+      },
+      "peak_MiB": 163.5,
+      "ram_GiB": 31.3,
+      "routes": [
+        {
+          "id": "H6",
+          "seconds": 0.0018317999929422513,
+          "kind": "subgroup",
+          "target": "age_band",
+          "instruction": "Inspect Holm signals by age_band. Report insufficient group sizes.",
+          "before": 0.05,
+          "actions": [
+            {
+              "tool": "subgroup_drift",
+              "result": {
+                "column": "age_band",
+                "groups": [
+                  {
+                    "group": "0-17",
+                    "n_ref": 0,
+                    "n_cur": 0,
+                    "insufficient": true,
+                    "n_drifted_holm": null,
+                    "top_drifted": []
+                  },
+                  {
+                    "group": "18-44",
+                    "n_ref": 7,
+                    "n_cur": 7,
+                    "insufficient": true,
+                    "n_drifted_holm": null,
+                    "top_drifted": []
+                  },
+                  {
+                    "group": "45-64",
+                    "n_ref": 17,
+                    "n_cur": 25,
+                    "insufficient": true,
+                    "n_drifted_holm": null,
+                    "top_drifted": []
+                  },
+                  {
+                    "group": "65+",
+                    "n_ref": 19,
+                    "n_cur": 25,
+                    "insufficient": true,
+                    "n_drifted_holm": null,
+                    "top_drifted": []
+                  }
+                ]
+              }
+            }
+          ],
+          "coverage": "Insufficient data",
+          "minimum": 200,
+          "after": 0.05
+        },
+        {
+          "id": "H1",
+          "seconds": 0.1380014000023948,
+          "kind": "threshold",
+          "target": "bonferroni",
+          "instruction": "Reassess all four detectors at alpha 0.0125.",
+          "before": 0.05,
+          "actions": [
+            {
+              "tool": "core_analysis",
+              "result": {
+                "alpha": 0.0125,
+                "n_drifted_holm": 0,
+                "c2st": {
+                  "logreg": {
+                    "auc": 0.6092,
+                    "p_value": 0.0973
+                  },
+                  "tree": {
+                    "auc": 0.4581,
+                    "p_value": 0.728
+                  },
+                  "hgb": {
+                    "auc": 0.4975,
+                    "p_value": 0.516
+                  }
+                }
+              }
+            }
+          ],
+          "coverage": "Complete",
+          "after": 0.0125
+        }
+      ],
+      "shares": {
+        "R": {
+          "EW EMER.": 21.0,
+          "ELECTIVE": 6.0,
+          "SURGICAL SAME DAY ADMISSION": 6.0,
+          "EU OBSERVATION": 4.0,
+          "AMBULATORY OBSERVATION": 2.0,
+          "URGENT": 2.0,
+          "DIRECT EMER.": 2.0,
+          "OBSERVATION ADMIT": 0.0
+        },
+        "C": {
+          "EW EMER.": 22.0,
+          "ELECTIVE": 1.0,
+          "SURGICAL SAME DAY ADMISSION": 4.0,
+          "EU OBSERVATION": 0.0,
+          "AMBULATORY OBSERVATION": 1.0,
+          "URGENT": 21.0,
+          "DIRECT EMER.": 2.0,
+          "OBSERVATION ADMIT": 6.0
+        }
+      }
+    },
+    {
+      "key": "control",
+      "summary": {
+        "n_ref": 3342,
+        "n_cur": 3337,
+        "n_features": 63,
+        "alpha": 0.05,
+        "n_drifted_holm": 0,
+        "n_drifted_bh": 0,
+        "c2st": {
+          "logreg": {
+            "auc": 0.4989,
+            "p_value": 0.542
+          },
+          "tree": {
+            "auc": 0.5,
+            "p_value": 0.499
+          },
+          "hgb": {
+            "auc": 0.5044,
+            "p_value": 0.331
+          }
+        },
+        "top_ranked": [
+          {
+            "rank": 1,
+            "feature": "age_years",
+            "name": "Age (years)",
+            "domain": "demographics",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0066,
+            "summary_kind": "mean",
+            "ref_value": 41.4817,
+            "cur_value": 40.7665,
+            "importance": 0.0016
+          },
+          {
+            "rank": 2,
+            "feature": "n_active_conditions",
+            "name": "Active conditions",
+            "domain": "diagnoses",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0049,
+            "summary_kind": "mean",
+            "ref_value": 3.5754,
+            "cur_value": 3.4132,
+            "importance": -0.0014
+          },
+          {
+            "rank": 3,
+            "feature": "n_new_medications",
+            "name": "New prescriptions",
+            "domain": "medications",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0049,
+            "summary_kind": "mean",
+            "ref_value": 0.7855,
+            "cur_value": 0.7624,
+            "importance": 0.0023
+          },
+          {
+            "rank": 4,
+            "feature": "n_immunizations",
+            "name": "Immunizations",
+            "domain": "utilization",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0043,
+            "summary_kind": "mean",
+            "ref_value": 0.8489,
+            "cur_value": 0.8547,
+            "importance": 0.002
+          },
+          {
+            "rank": 5,
+            "feature": "rx_1870230",
+            "name": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector",
+            "domain": "medications",
+            "kind": "binary",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.003,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0889,
+            "cur_value": 0.1052,
+            "importance": 0.0009
+          },
+          {
+            "rank": 6,
+            "feature": "payer_coverage_ratio",
+            "name": "Payer coverage ratio",
+            "domain": "cost",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0026,
+            "summary_kind": "mean",
+            "ref_value": 0.6336,
+            "cur_value": 0.6286,
+            "importance": 0.0013
+          },
+          {
+            "rank": 7,
+            "feature": "dx_271737000",
+            "name": "Anemia (disorder)",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0026,
+            "summary_kind": "prevalence",
+            "ref_value": 0.2756,
+            "cur_value": 0.2532,
+            "importance": -0.0031
+          },
+          {
+            "rank": 8,
+            "feature": "n_outpatient",
+            "name": "Outpatient visits",
+            "domain": "utilization",
+            "kind": "numeric",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0021,
+            "summary_kind": "mean",
+            "ref_value": 0.2887,
+            "cur_value": 0.2862,
+            "importance": -0.0008
+          },
+          {
+            "rank": 9,
+            "feature": "insurance",
+            "name": "Insurance type",
+            "domain": "cost",
+            "kind": "categorical",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.0021,
+            "summary_kind": "share of 'No insurance'",
+            "ref_value": 0.1789,
+            "cur_value": 0.1945,
+            "importance": -0.0046
+          },
+          {
+            "rank": 10,
+            "feature": "dx_15777000",
+            "name": "Prediabetes",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": false,
+            "p_holm": 1.0,
+            "psi": 0.002,
+            "summary_kind": "prevalence",
+            "ref_value": 0.3025,
+            "cur_value": 0.282,
+            "importance": 0.002
+          }
+        ],
+        "top_importance": [
+          {
+            "feature": "n_active_medications",
+            "name": "Active medications",
+            "importance": 0.0061
+          },
+          {
+            "feature": "max_stay_hours",
+            "name": "Longest stay (h)",
+            "importance": 0.0026
+          },
+          {
+            "feature": "n_new_medications",
+            "name": "New prescriptions",
+            "importance": 0.0023
+          },
+          {
+            "feature": "dx_15777000",
+            "name": "Prediabetes",
+            "importance": 0.002
+          },
+          {
+            "feature": "n_immunizations",
+            "name": "Immunizations",
+            "importance": 0.002
+          }
+        ],
+        "schema_issues": {
+          "only_in_reference": [],
+          "only_in_current": [],
+          "type_mismatch": []
+        }
+      },
+      "times": {
+        "schema": 0.009201699998811819,
+        "univariate": 0.11033089998818468,
+        "c2st_logreg": 0.05617750000965316,
+        "c2st_tree": 0.05201949999900535,
+        "c2st_hgb": 8.383914700010791,
+        "total": 8.61614169999666
+      },
+      "peak_MiB": 185.7,
+      "ram_GiB": 31.3,
+      "routes": [
+        {
+          "id": "H3",
+          "seconds": 0.0013954000023659319,
+          "kind": "feature",
+          "target": "age_years",
+          "instruction": "Inspect the distribution and missing values of age_years.",
+          "before": 0.05,
+          "actions": [
+            {
+              "tool": "get_feature_detail",
+              "result": {
+                "rank": 1,
+                "feature": "age_years",
+                "name": "Age (years)",
+                "domain": "demographics",
+                "kind": "numeric",
+                "drift_holm": false,
+                "p_holm": 1.0,
+                "psi": 0.0066,
+                "summary_kind": "mean",
+                "ref_value": 41.4817,
+                "cur_value": 40.7665,
+                "importance": 0.0016,
+                "test": "KS",
+                "statistic": 0.0173,
+                "p_value": 0.69,
+                "p_bh": 1.0,
+                "smd": -0.0286,
+                "missing_ref": 0.0,
+                "missing_cur": 0.0,
+                "missingness_drift": false
+              }
+            },
+            {
+              "tool": "compare_distribution",
+              "result": {
+                "feature": "age_years",
+                "name": "Age (years)",
+                "kind": "numeric",
+                "ref": {
+                  "mean": 41.4817,
+                  "p05": 2.3505,
+                  "p25": 19.755,
+                  "p50": 42.01,
+                  "p75": 59.925,
+                  "p95": 82.6525
+                },
+                "cur": {
+                  "mean": 40.7665,
+                  "p05": 2.85,
+                  "p25": 19.1,
+                  "p50": 41.68,
+                  "p75": 58.97,
+                  "p95": 80.66
+                }
+              }
+            }
+          ],
+          "coverage": "Complete",
+          "after": 0.05
+        }
+      ]
+    },
+    {
+      "key": "pandemic",
+      "summary": {
+        "n_ref": 2506,
+        "n_cur": 6974,
+        "n_features": 63,
+        "alpha": 0.05,
+        "n_drifted_holm": 45,
+        "n_drifted_bh": 50,
+        "c2st": {
+          "logreg": {
+            "auc": 0.97,
+            "p_value": 0.0
+          },
+          "tree": {
+            "auc": 0.9678,
+            "p_value": 0.0
+          },
+          "hgb": {
+            "auc": 0.9708,
+            "p_value": 0.0
+          }
+        },
+        "top_ranked": [
+          {
+            "rank": 1,
+            "feature": "dx_840539006",
+            "name": "COVID-19",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 10.3321,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0,
+            "cur_value": 0.9031,
+            "importance": 0.0253
+          },
+          {
+            "rank": 2,
+            "feature": "dx_840544004",
+            "name": "Suspected COVID-19",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 9.6033,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0,
+            "cur_value": 0.8666,
+            "importance": 0.0053
+          },
+          {
+            "rank": 3,
+            "feature": "dx_386661006",
+            "name": "Fever (finding)",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 8.9016,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0,
+            "cur_value": 0.8265,
+            "importance": 0.0022
+          },
+          {
+            "rank": 4,
+            "feature": "dx_49727002",
+            "name": "Cough (finding)",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 6.2182,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0,
+            "cur_value": 0.6365,
+            "importance": 0.0018
+          },
+          {
+            "rank": 5,
+            "feature": "n_new_conditions",
+            "name": "New diagnoses",
+            "domain": "diagnoses",
+            "kind": "numeric",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 4.6907,
+            "summary_kind": "mean",
+            "ref_value": 0.2837,
+            "cur_value": 6.2749,
+            "importance": 0.0005
+          },
+          {
+            "rank": 6,
+            "feature": "dx_36955009",
+            "name": "Loss of taste (finding)",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 4.3745,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0,
+            "cur_value": 0.4794,
+            "importance": 0.001
+          },
+          {
+            "rank": 7,
+            "feature": "dx_84229001",
+            "name": "Fatigue (finding)",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": true,
+            "p_holm": 2.63e-267,
+            "psi": 3.1098,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0,
+            "cur_value": 0.3602,
+            "importance": 0.0005
+          },
+          {
+            "rank": 8,
+            "feature": "dx_248595008",
+            "name": "Sputum finding (finding)",
+            "domain": "diagnoses",
+            "kind": "binary",
+            "drift_holm": true,
+            "p_holm": 9.28e-213,
+            "psi": 2.5373,
+            "summary_kind": "prevalence",
+            "ref_value": 0.0,
+            "cur_value": 0.303,
+            "importance": 0.0
+          },
+          {
+            "rank": 9,
+            "feature": "n_active_conditions",
+            "name": "Active conditions",
+            "domain": "diagnoses",
+            "kind": "numeric",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 2.3064,
+            "summary_kind": "mean",
+            "ref_value": 3.662,
+            "cur_value": 9.5684,
+            "importance": -0.0
+          },
+          {
+            "rank": 10,
+            "feature": "max_stay_hours",
+            "name": "Longest stay (h)",
+            "domain": "length_of_stay",
+            "kind": "numeric",
+            "drift_holm": true,
+            "p_holm": 0.0,
+            "psi": 2.0183,
+            "summary_kind": "mean",
+            "ref_value": 4.919,
+            "cur_value": 60.7637,
+            "importance": 0.0001
+          }
+        ],
+        "top_importance": [
+          {
+            "feature": "dx_840539006",
+            "name": "COVID-19",
+            "importance": 0.0253
+          },
+          {
+            "feature": "dx_840544004",
+            "name": "Suspected COVID-19",
+            "importance": 0.0053
+          },
+          {
+            "feature": "dx_386661006",
+            "name": "Fever (finding)",
+            "importance": 0.0022
+          },
+          {
+            "feature": "dx_49727002",
+            "name": "Cough (finding)",
+            "importance": 0.0018
+          },
+          {
+            "feature": "payer_coverage_ratio",
+            "name": "Payer coverage ratio",
+            "importance": 0.0015
+          }
+        ],
+        "schema_issues": {
+          "only_in_reference": [],
+          "only_in_current": [],
+          "type_mismatch": []
+        }
+      },
+      "times": {
+        "schema": 0.010982200008584186,
+        "univariate": 0.13330890001088846,
+        "c2st_logreg": 0.0796383999986574,
+        "c2st_tree": 0.07008210000640247,
+        "c2st_hgb": 10.583725700009381,
+        "total": 10.883772600005614
+      },
+      "peak_MiB": 195.5,
+      "ram_GiB": 31.3,
+      "routes": [
+        {
+          "id": "H4",
+          "seconds": 0.4475689999962924,
+          "kind": "dependency",
+          "target": "dx_840539006",
+          "instruction": "Compare gradient boosting AUC with and without dx_840539006.",
+          "before": 0.05,
+          "actions": [
+            {
+              "tool": "c2st_without_feature",
+              "result": {
+                "feature": "dx_840539006",
+                "auc_full": 0.9708,
+                "auc_without": 0.9699,
+                "auc_drop": 0.0009
+              }
+            }
+          ],
+          "coverage": "Complete",
+          "after": 0.05
+        },
+        {
+          "id": "H5",
+          "seconds": 0.49161550001008436,
+          "kind": "subgroup",
+          "target": "age_band",
+          "instruction": "Inspect Holm signals by age_band. Report insufficient group sizes.",
+          "before": 0.05,
+          "actions": [
+            {
+              "tool": "subgroup_drift",
+              "result": {
+                "column": "age_band",
+                "groups": [
+                  {
+                    "group": "0-17",
+                    "n_ref": 550,
+                    "n_cur": 1384,
+                    "insufficient": false,
+                    "n_drifted_holm": 30,
+                    "top_drifted": [
+                      {
+                        "feature": "dx_840539006",
+                        "name": "COVID-19",
+                        "psi": 9.584,
+                        "p_holm": 3.1e-272
+                      },
+                      {
+                        "feature": "dx_840544004",
+                        "name": "Suspected COVID-19",
+                        "psi": 9.374,
+                        "p_holm": 6.64e-263
+                      },
+                      {
+                        "feature": "dx_386661006",
+                        "name": "Fever (finding)",
+                        "psi": 8.5762,
+                        "p_holm": 3e-228
+                      }
+                    ]
+                  },
+                  {
+                    "group": "18-44",
+                    "n_ref": 783,
+                    "n_cur": 2432,
+                    "insufficient": false,
+                    "n_drifted_holm": 37,
+                    "top_drifted": [
+                      {
+                        "feature": "dx_840539006",
+                        "name": "COVID-19",
+                        "psi": 10.6078,
+                        "p_holm": 0.0
+                      },
+                      {
+                        "feature": "dx_840544004",
+                        "name": "Suspected COVID-19",
+                        "psi": 10.0113,
+                        "p_holm": 0.0
+                      },
+                      {
+                        "feature": "dx_386661006",
+                        "name": "Fever (finding)",
+                        "psi": 8.9696,
+                        "p_holm": 0.0
+                      }
+                    ]
+                  },
+                  {
+                    "group": "45-64",
+                    "n_ref": 722,
+                    "n_cur": 1931,
+                    "insufficient": false,
+                    "n_drifted_holm": 40,
+                    "top_drifted": [
+                      {
+                        "feature": "dx_840539006",
+                        "name": "COVID-19",
+                        "psi": 10.6512,
+                        "p_holm": 0.0
+                      },
+                      {
+                        "feature": "dx_840544004",
+                        "name": "Suspected COVID-19",
+                        "psi": 9.5889,
+                        "p_holm": 0.0
+                      },
+                      {
+                        "feature": "dx_386661006",
+                        "name": "Fever (finding)",
+                        "psi": 9.0666,
+                        "p_holm": 0.0
+                      }
+                    ]
+                  },
+                  {
+                    "group": "65+",
+                    "n_ref": 451,
+                    "n_cur": 1227,
+                    "insufficient": false,
+                    "n_drifted_holm": 39,
+                    "top_drifted": [
+                      {
+                        "feature": "dx_840539006",
+                        "name": "COVID-19",
+                        "psi": 10.2433,
+                        "p_holm": 1.78e-257
+                      },
+                      {
+                        "feature": "dx_840544004",
+                        "name": "Suspected COVID-19",
+                        "psi": 9.1332,
+                        "p_holm": 6.01e-214
+                      },
+                      {
+                        "feature": "dx_386661006",
+                        "name": "Fever (finding)",
+                        "psi": 8.8866,
+                        "p_holm": 1.53e-204
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "coverage": "Complete",
+          "minimum": 200,
+          "after": 0.05
+        },
+        {
+          "id": "H2",
+          "seconds": 11.572638600002392,
+          "kind": "threshold",
+          "target": "bonferroni",
+          "instruction": "Reassess all four detectors at alpha 0.0125.",
+          "before": 0.05,
+          "actions": [
+            {
+              "tool": "core_analysis",
+              "result": {
+                "alpha": 0.0125,
+                "n_drifted_holm": 45,
+                "c2st": {
+                  "logreg": {
+                    "auc": 0.97,
+                    "p_value": 0.0
+                  },
+                  "tree": {
+                    "auc": 0.9678,
+                    "p_value": 0.0
+                  },
+                  "hgb": {
+                    "auc": 0.9708,
+                    "p_value": 0.0
+                  }
+                }
+              }
+            }
+          ],
+          "coverage": "Complete",
+          "after": 0.0125
+        }
+      ]
+    }
+  ]
+}

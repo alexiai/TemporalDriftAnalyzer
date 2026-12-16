@@ -1,0 +1,3 @@
+comparison,reference,current,n_ref,n_cur,n_features,n_drifted_holm,n_drifted_bh,n_psi_major,max_psi,auc_logreg,auc_tree,auc_hgb,p_logreg,p_tree,p_hgb,seconds_total,top5
+control,W1_2019_summer,W2_2019_autumn,3342,3337,63,0,0,0,0.0065521724741986285,0.49894259347505954,0.5000181075040724,0.5038868384979163,0.542148691802019,0.49908427121080917,0.34863950703142155,5.699574962,Age (years) | Active conditions | New prescriptions | Immunizations | NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector
+pandemic,W2_2019_autumn,W3_2020_spring,2506,6974,63,45,50,29,10.332121040832082,0.9700497412461884,0.9677786218152431,0.9705008524422374,0.0,0.0,0.0,6.741839244000005,COVID-19 | Suspected COVID-19 | Fever (finding) | Cough (finding) | New diagnoses
