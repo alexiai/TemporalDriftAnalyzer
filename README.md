@@ -6,6 +6,17 @@ The project combines deterministic statistical analysis, classifier two-sample t
 
 > Research prototype. The system detects changes in input data. It does not prove that a predictive model lost accuracy and it does not provide medical advice.
 
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](app/requirements.txt)
+[![Tests](https://img.shields.io/badge/tests-67%20passed-16A34A)](app/tests)
+[![Data](https://img.shields.io/badge/data-Synthea%20%2B%20MIMIC--IV-7C3AED)](app/data)
+[![License](https://img.shields.io/badge/license-academic%20research-0F172A)](app/static/LICENSE)
+
+## Why this project matters
+
+Healthcare data pipelines change over time: coding practices, patient mix, care pathways, and recording systems can all move. A model trained on yesterday's cohort may therefore receive a different input distribution tomorrow. Temporal Drift Analyzer is an end-to-end research prototype for detecting, explaining, validating, and reviewing that change before it is treated as a modelling or operational issue.
+
+The project is designed to be useful to both an ML engineer and a data scientist: the statistical layer is deterministic and reproducible, while the agent layer turns structured evidence into a readable report without replacing the underlying tests.
+
 ## Highlights
 
 - 63 Synthea features across six clinical domains.
@@ -20,6 +31,14 @@ The project combines deterministic statistical analysis, classifier two-sample t
 - Human review with Approve, Reject & re-analyze, and Reject & close.
 - Five revision routes: significance, feature, dependency, subgroup, and interpretation.
 - Evidence export as CSV, JSON, Markdown, and approved PDF.
+
+## Demo
+
+The accelerated walkthrough shows the complete application journey: cohort selection, drift analysis, feature inspection, validation, Gemini report generation, structured human review, targeted re-analysis, and final approval.
+
+[Watch the accelerated application demo](demo/temporal-drift-analyzer-demo.mp4)
+
+The demo uses bundled deidentified demonstration data and contains no API key or patient identifier.
 
 ## Results at a glance
 
@@ -144,7 +163,7 @@ python scripts/revision_trace.py
 ```text
 app/                        Application, analyzer, data, scripts, and tests
 documentation/              Technical report, LaTeX source, bibliography, and figures
-README_RO.md                Detailed Romanian user guide
+demo/                       Accelerated end-to-end application walkthrough
 Start.cmd                   Windows launcher
 ```
 
@@ -161,7 +180,7 @@ Start.cmd                   Windows launcher
 
 The full report, LaTeX sources, bibliography, screenshots, SWOT analysis, MIMIC-IV case study, sustainability measurements, and Human Review evaluation protocol are in [`documentation/`](documentation/).
 
-For a complete Romanian walkthrough, see [README_RO.md](README_RO.md). For the final presentation route, see [documentation/Seminar7.md](documentation/Seminar7.md).
+The repository is intentionally documented in English so that the implementation, evidence, and reproduction path are accessible to technical reviewers.
 
 ## License and attribution
 
